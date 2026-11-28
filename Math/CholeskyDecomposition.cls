@@ -28,11 +28,11 @@ Friend Sub New_(ByVal Value As Matrix)
   End If
   Dim dimension As Long: dimension = Value.Rows
   'Dim cols As Long: cols = value.Columns
-  Dim L As Matrix: Set L = MNew.Matrix(dimension, dimension)
+  Dim l As Matrix: Set l = MNew.Matrix(dimension, dimension)
   'Dim A() As Double: A() = Value.pArray
   Dim A() As Double: Call AssignArray(ArrPtr(A), Value.pArray)
   'Dim ll() As Double: ll() = L.pArray
-  Dim ll() As Double: Call AssignArray(ArrPtr(ll), L.pArray)
+  Dim ll() As Double: Call AssignArray(ArrPtr(ll), l.pArray)
   ReDim Lrowj(0 To dimension - 1) As Double '() = ll(j)
   ReDim Lrowk(0 To dimension - 1) As Double '() = ll(j)
   Dim d As Double ' = 0
@@ -63,7 +63,7 @@ Friend Sub New_(ByVal Value As Matrix)
     Next
     d = A(j, j) - d
     m_positiveDefinite = m_positiveDefinite And (d > 0)
-    ll(j, j) = VBA.Math.Sqr(Math.MaxD(d, 0))
+    ll(j, j) = VBA.Math.Sqr(MMath.MaxDbl(d, 0))
     For k = j + 1 To dimension - 1
       ll(j, k) = 0
     Next
@@ -111,34 +111,34 @@ Public Function Solve(ByVal Value As Matrix) As Matrix
   End If
   Dim dimension As Long: dimension = mL.Rows
   Dim count As Long: count = Value.Columns
-  Dim B As Matrix: Set B = Value.Clone 'DirectCast(value.Clone(), Matrix)
+  Dim b As Matrix: Set b = Value.Clone 'DirectCast(value.Clone(), Matrix)
   Dim ll() As Double: Call AssignArray(ArrPtr(ll()), mL.pArray)
   Dim i As Long, j As Long, k As Long
   For k = 0 To mL.Rows - 1
     ' Solve L*Y = B;
     For i = k + 1 To dimension - 1
       For j = 0 To count - 1
-        B(i, j) = B(i, j) - B(k, j) * ll(i, k)
+        b(i, j) = b(i, j) - b(k, j) * ll(i, k)
       Next
     Next
     For j = 0 To count - 1
-      B(k, j) = B(k, j) / ll(k, k)
+      b(k, j) = b(k, j) / ll(k, k)
     Next
   Next
   For k = dimension - 1 To 0 Step -1
     ' Solve L'*X = Y;
     For j = 0 To count - 1
-      B(k, j) = B(k, j) / ll(k, k)
+      b(k, j) = b(k, j) / ll(k, k)
     Next
     For i = 0 To k - 1
       For j = 0 To count - 1
-        B(i, j) = B(i, j) - B(k, j) * ll(k, i)
+        b(i, j) = b(i, j) - b(k, j) * ll(k, i)
       Next
     Next
   Next
-  Call MArray.ZeroSAPtr(ArrPtr(ll()))
+  Call MPtr.ZeroSAPtr(ArrPtr(ll()))
   'Return B
-  Set Solve = B
+  Set Solve = b
 End Function
 'End Class
 

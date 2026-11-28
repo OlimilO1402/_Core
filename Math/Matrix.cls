@@ -78,24 +78,24 @@ End Sub
 'End Function
 ''' <summary>Determines weather two instances are equal.</summary>
 'Public Overloads Shared Function Equals(ByVal left As Matrix, ByVal right As Matrix) As Boolean
-Public Function Equals(ByVal left As Matrix, ByVal right As Matrix) As Boolean
+Public Function Equals(ByVal Left As Matrix, ByVal Right As Matrix) As Boolean
   'If (DirectCast(left, Object)) = (DirectCast(right, Object)) Then
-  If left Is right Then
+  If Left Is Right Then
     'Return True
     Equals = True: Exit Function
   End If
   'If ((DirectCast(left, Object)) Is Nothing) OrElse ((DirectCast(right, Object)) Is Nothing) Then
-  If (left Is Nothing) Or (right Is Nothing) Then
+  If (Left Is Nothing) Or (Right Is Nothing) Then
     Equals = False: Exit Function ''Return False
   End If
   'If (left.Rows <> right.Rows) OrElse (left.Columns <> right.Columns) Then
-  If (left.Rows <> right.Rows) Or (left.Columns <> right.Columns) Then
+  If (Left.Rows <> Right.Rows) Or (Left.Columns <> Right.Columns) Then
     Equals = False: Exit Function 'Return False
   End If
   Dim i As Long, j As Long
-  For i = 0 To left.Rows - 1
-    For j = 0 To left.Columns - 1
-      If left(i, j) <> right(i, j) Then
+  For i = 0 To Left.Rows - 1
+    For j = 0 To Left.Columns - 1
+      If Left(i, j) <> Right(i, j) Then
         Equals = False: Exit Function 'Return False
       End If
     Next
@@ -196,7 +196,7 @@ Public Function Submatrix(ByVal startRow As Long, ByVal endRow As Long, ByVal st
       xx(i - startRow, j - startColumn) = data(i, j)
     Next
   Next
-  Call MArray.ZeroSAPtr(ArrPtr(xx()))
+  Call MPtr.ZeroSAPtr(ArrPtr(xx()))
   'Return X
   Set Submatrix = X
 End Function
@@ -218,7 +218,7 @@ Public Function SubmatrixI(rowIndexes() As Long, columnIndexes() As Long) As Mat
     Next
   Next
   'Return X
-  Call MArray.ZeroSAPtr(ArrPtr(xx()))
+  Call MPtr.ZeroSAPtr(ArrPtr(xx()))
   Set SubmatrixI = X
 End Function
 ''' <summary>Returns a sub matrix extracted from the current matrix.</summary>
@@ -244,7 +244,7 @@ Public Function SubmatrixC(ByVal i0 As Long, ByVal i1 As Long, c() As Long) As M
       xx(i - i0, j) = data(i, c(j))
     Next
   Next
-  Call MArray.ZeroSAPtr(ArrPtr(xx()))
+  Call MPtr.ZeroSAPtr(ArrPtr(xx()))
   'Return X
   Set SubmatrixC = X
 End Function
@@ -269,7 +269,7 @@ Public Function SubmatrixR(r() As Long, ByVal j0 As Long, ByVal j1 As Long) As M
       xx(i, j - j0) = data(r(i), j)
     Next
   Next
-  Call MArray.ZeroSAPtr(ArrPtr(xx()))
+  Call MPtr.ZeroSAPtr(ArrPtr(xx()))
   'Return X
   Set SubmatrixR = X
 End Function
@@ -284,7 +284,7 @@ Public Function Clone() As Matrix
     Next
   Next
   'Return X
-  Call MArray.ZeroSAPtr(ArrPtr(xx()))
+  Call MPtr.ZeroSAPtr(ArrPtr(xx()))
   Set Clone = X
 End Function
 ''' <summary>Returns the transposed matrix.</summary>
@@ -299,7 +299,7 @@ Public Function Transpose() As Matrix
     Next
   Next
   'Return X
-  Call MArray.ZeroSAPtr(ArrPtr(xx()))
+  Call MPtr.ZeroSAPtr(ArrPtr(xx()))
   Set Transpose = X
 End Function
 ''' <summary>Returns the One Norm for the matrix.</summary>
@@ -315,7 +315,7 @@ Public Property Get Norm1() As Double
       For i = 0 To m_rows - 1
         s = s + VBA.Math.Abs(data(i, j))
       Next
-      f = Math.MaxD(f, s)
+      f = MMath.MaxDbl(f, s)
     Next
     'Return f
     Norm1 = f
@@ -330,11 +330,11 @@ Public Property Get InfinityNorm() As Double
     Dim s As Double ' = 0
     Dim i As Long, j As Long
     For i = 0 To m_rows - 1
-      s = 0
-      For j = 0 To m_columns - 1
-        s = s + VBA.Math.Abs(data(i, j))
-      Next
-      f = Math.MaxD(f, s)
+        s = 0
+        For j = 0 To m_columns - 1
+            s = s + VBA.Math.Abs(data(i, j))
+        Next
+        f = MMath.MaxDbl(f, s)
     Next
     'Return f
     InfinityNorm = f
@@ -376,8 +376,8 @@ Public Function Negate(Value As Matrix) As Matrix
       xx(i, j) = -dataV(i, j)
     Next
   Next
-  Call MArray.ZeroSAPtr(ArrPtr(xx()))
-  Call MArray.ZeroSAPtr(ArrPtr(dataV()))
+  Call MPtr.ZeroSAPtr(ArrPtr(xx()))
+  Call MPtr.ZeroSAPtr(ArrPtr(dataV()))
   'Return X
   Set Negate = X
 End Function
@@ -393,32 +393,32 @@ Public Function op_Neg(Value As Matrix) As Matrix
 End Function 'Operator
 ''' <summary>Matrix equality.</summary>
 'Public Shared Function op_Equal(ByVal left As Matrix, ByVal right As Matrix) As Boolean
-Public Function op_Equal(left As Matrix, right As Matrix) As Boolean
+Public Function op_Equal(Left As Matrix, Right As Matrix) As Boolean
   'Return Equals(left, right)
-  op_Equal = Equals(left, right)
+  op_Equal = Equals(Left, Right)
 End Function 'Operator
 ''' <summary>Matrix inequality.</summary>
 'Public Shared Function op_Unequal(ByVal left As Matrix, ByVal right As Matrix) As Boolean
-Public Function op_Unequal(left As Matrix, right As Matrix) As Boolean
+Public Function op_Unequal(Left As Matrix, Right As Matrix) As Boolean
   'Return Not Equals(left, right)
-  op_Unequal = Not Equals(left, right)
+  op_Unequal = Not Equals(Left, Right)
 End Function 'Operator
 ''' <summary>Matrix addition.</summary>
 'Public Shared Function Add(ByVal left As Matrix, ByVal right As Matrix) As Matrix
-Public Function Add(ByVal left As Matrix, ByVal right As Matrix) As Matrix
-  If left Is Nothing Then
+Public Function Add(ByVal Left As Matrix, ByVal Right As Matrix) As Matrix
+  If Left Is Nothing Then
     'Throw New ArgumentNullException("left")
     MsgBox "left"
   End If
-  If right Is Nothing Then
+  If Right Is Nothing Then
     'Throw New ArgumentNullException("right")
     MsgBox "right"
   End If
-  Dim Rows As Long: Rows = left.Rows
-  Dim Columns As Long: Columns = left.Columns
+  Dim Rows As Long: Rows = Left.Rows
+  Dim Columns As Long: Columns = Left.Columns
   'Dim data() As Double: data() = left.pArray
-  Dim dataL() As Double: Call AssignArray(ArrPtr(dataL), left.pArray)
-  If (Rows <> right.Rows) Or (Columns <> right.Columns) Then
+  Dim dataL() As Double: Call AssignArray(ArrPtr(dataL), Left.pArray)
+  If (Rows <> Right.Rows) Or (Columns <> Right.Columns) Then
     'Throw New ArgumentException("Matrix dimension do not match.")
     MsgBox "Matrix::Add " & "Matrix dimension do not match."
   End If
@@ -428,42 +428,42 @@ Public Function Add(ByVal left As Matrix, ByVal right As Matrix) As Matrix
   Dim i As Long, j As Long
   For i = 0 To Rows - 1
     For j = 0 To Columns - 1
-      xx(i, j) = dataL(i, j) + right(i, j)
+      xx(i, j) = dataL(i, j) + Right(i, j)
     Next
   Next
   'Return X
-  Call MArray.ZeroSAPtr(ArrPtr(xx()))
+  Call MPtr.ZeroSAPtr(ArrPtr(xx()))
   Set Add = X
 End Function
 ''' <summary>Matrix addition.</summary>
 'Public Shared Function op_Plus(ByVal left As Matrix, ByVal right As Matrix) As Matrix
-Public Function op_Plus(left As Matrix, right As Matrix) As Matrix
-  If left Is Nothing Then
+Public Function op_Plus(Left As Matrix, Right As Matrix) As Matrix
+  If Left Is Nothing Then
     'Throw New ArgumentNullException("left")
     MsgBox "ArgumentNull: " & "left"
   End If
-  If right Is Nothing Then
+  If Right Is Nothing Then
     'Throw New ArgumentNullException("right")
     MsgBox "ArgumentNull: " & "right"
   End If
-  Set op_Plus = Add(left, right)
+  Set op_Plus = Add(Left, Right)
 End Function 'Operator
 ''' <summary>Matrix subtraction.</summary>
 'Public Shared Function Subtract(ByVal left As Matrix, ByVal right As Matrix) As Matrix
-Public Function Subtract(left As Matrix, right As Matrix) As Matrix
-  If left Is Nothing Then
+Public Function Subtract(Left As Matrix, Right As Matrix) As Matrix
+  If Left Is Nothing Then
     'Throw New ArgumentNullException("left")
     MsgBox "Matrix::Subtract " & "ArgumentNull: " & "left"
   End If
-  If right Is Nothing Then
+  If Right Is Nothing Then
     'Throw New ArgumentNullException("right")
     MsgBox "Matrix::Subtract " & "ArgumentNull: " & "right"
   End If
-  Dim Rows As Long: Rows = left.Rows
-  Dim Columns As Long: Columns = left.Columns
+  Dim Rows As Long: Rows = Left.Rows
+  Dim Columns As Long: Columns = Left.Columns
   'Dim data() As Double: data() = left.pArray
-  Dim dataL() As Double: Call AssignArray(ArrPtr(dataL()), left.pArray)
-  If (Rows <> right.Rows) Or (Columns <> right.Columns) Then
+  Dim dataL() As Double: Call AssignArray(ArrPtr(dataL()), Left.pArray)
+  If (Rows <> Right.Rows) Or (Columns <> Right.Columns) Then
     'Throw New ArgumentException("Matrix dimension do not match.")
     MsgBox "Matrix::Subract " & "Matrix dimension do not match."
   End If
@@ -474,38 +474,38 @@ Public Function Subtract(left As Matrix, right As Matrix) As Matrix
   For i = 0 To Rows - 1
     For j = 0 To Columns - 1
     'Warum eigentlich nicht dataR für right?
-      xx(i, j) = dataL(i, j) - right(i, j)
+      xx(i, j) = dataL(i, j) - Right(i, j)
     Next
   Next
   'Return X
-  Call MArray.ZeroSAPtr(ArrPtr(dataL()))
-  Call MArray.ZeroSAPtr(ArrPtr(xx()))
+  Call MPtr.ZeroSAPtr(ArrPtr(dataL()))
+  Call MPtr.ZeroSAPtr(ArrPtr(xx()))
   Set Subtract = X
 End Function
 ''' <summary>Matrix subtraction.</summary>
 'Public Shared Function op_Dif(ByVal left As Matrix, ByVal right As Matrix) As Matrix
-Public Function op_Dif(left As Matrix, right As Matrix) As Matrix
-  If left Is Nothing Then
+Public Function op_Dif(Left As Matrix, Right As Matrix) As Matrix
+  If Left Is Nothing Then
     'Throw New ArgumentNullException("left")
     MsgBox "ArgumentNull: " & "left"
   End If
-  If right Is Nothing Then
+  If Right Is Nothing Then
     'Throw New ArgumentNullException("right")
     MsgBox "ArgumentNull: " & "right"
   End If
   'Return Subtract(left, right)
-  Set op_Dif = Subtract(left, right)
+  Set op_Dif = Subtract(Left, Right)
 End Function 'Operator
 ''' <summary>Matrix-scalar multiplication.</summary>
 'Public Shared Function Multiply(ByVal left As Matrix, ByVal right As Double) As Matrix
-Public Function MultiplyD(left As Matrix, right As Double) As Matrix
-  If left Is Nothing Then
+Public Function MultiplyD(Left As Matrix, Right As Double) As Matrix
+  If Left Is Nothing Then
     'Throw New ArgumentNullException("left")
     MsgBox "ArgumentNull: " & "left"
   End If
-  Dim Rows As Long: Rows = left.Rows
-  Dim Columns As Long: Columns = left.Columns
-  Dim dataL() As Double: Call AssignArray(ArrPtr(dataL()), left.pArray)
+  Dim Rows As Long: Rows = Left.Rows
+  Dim Columns As Long: Columns = Left.Columns
+  Dim dataL() As Double: Call AssignArray(ArrPtr(dataL()), Left.pArray)
   'Dim data() As Double: dataL()= left.pArray
   Dim X As Matrix: Set X = MNew.Matrix(Rows, Columns)
 '  Dim xx() As Double: xx() = X.pArray
@@ -513,48 +513,48 @@ Public Function MultiplyD(left As Matrix, right As Double) As Matrix
   Dim i As Long, j As Long
   For i = 0 To Rows - 1
     For j = 0 To Columns - 1
-      xx(i, j) = data(i, j) * right
+      xx(i, j) = data(i, j) * Right
     Next
   Next
   'Return X
-  Call MArray.ZeroSAPtr(ArrPtr(xx()))
-  Call MArray.ZeroSAPtr(ArrPtr(dataL()))
+  Call MPtr.ZeroSAPtr(ArrPtr(xx()))
+  Call MPtr.ZeroSAPtr(ArrPtr(dataL()))
   Set MultiplyD = X
 End Function
 ''' <summary>Matrix-scalar multiplication.</summary>
 'Public Shared Function op_MulD(ByVal left As Matrix, ByVal right As Double) As Matrix
-Public Function op_MulD(left As Matrix, right As Double) As Matrix
-  If left Is Nothing Then
+Public Function op_MulD(Left As Matrix, Right As Double) As Matrix
+  If Left Is Nothing Then
     'Throw New ArgumentNullException("left")
     MsgBox "ArgumentNull: " & "left"
   End If
-  Set op_MulD = MultiplyD(left, right)
+  Set op_MulD = MultiplyD(Left, Right)
 End Function 'Operator
 ''' <summary>Matrix-matrix multiplication.</summary>
 'Public Shared Function Multiply(ByVal left As Matrix, ByVal right As Matrix) As Matrix
-Public Function Multiply(left As Matrix, right As Matrix) As Matrix
-  If left Is Nothing Then
+Public Function Multiply(Left As Matrix, Right As Matrix) As Matrix
+  If Left Is Nothing Then
     'Throw New ArgumentNullException("left")
     MsgBox "Matrix::Multiply " & "ArgumentNull: " & "left"
   End If
-  If right Is Nothing Then
+  If Right Is Nothing Then
     'Throw New ArgumentNullException("right")
     MsgBox "Matrix::Multiply " & "ArgumentNull: " & "right"
   End If
-  Dim Rows As Long: Rows = left.Rows
+  Dim Rows As Long: Rows = Left.Rows
   'Dim data() As Double: data() = left.pArray
-  Dim dataL() As Double: Call AssignArray(ArrPtr(dataL()), left.pArray)
-  Dim dataR() As Double: Call AssignArray(ArrPtr(dataR()), right.pArray)
-  If right.Rows <> left.Columns Then
+  Dim dataL() As Double: Call AssignArray(ArrPtr(dataL()), Left.pArray)
+  Dim dataR() As Double: Call AssignArray(ArrPtr(dataR()), Right.pArray)
+  If Right.Rows <> Left.Columns Then
     'Throw New ArgumentException("Matrix dimensions are not valid.")
     'Exit Function
     MsgBox "Matrix::Multiply " & "Matrix dimensions are not valid."
   End If
-  Dim cols As Long: cols = right.Columns
+  Dim cols As Long: cols = Right.Columns
   Dim X As Matrix: Set X = MNew.Matrix(Rows, cols)
   'Dim xx() As Double: Set xx() = X.pArray
   Dim xx() As Double: Call AssignArray(ArrPtr(xx), X.pArray)
-  Dim size As Long: size = left.Columns
+  Dim size As Long: size = Left.Columns
   ReDim column(0) As Double ': column() = New_Double(size) ' {}
   Dim pvDataOld As Long: pvDataOld = VarPtr(column(0))
   ReDim row(size - 1) As Double '()
@@ -581,24 +581,24 @@ Public Function Multiply(left As Matrix, right As Matrix) As Matrix
   Next
   'Return X
   Call CopyColPtr(ArrPtr(column()), pvDataOld, 1)
-  Call MArray.ZeroSAPtr(ArrPtr(dataL()))
-  Call MArray.ZeroSAPtr(ArrPtr(dataR()))
-  Call MArray.ZeroSAPtr(ArrPtr(xx()))
+  Call MPtr.ZeroSAPtr(ArrPtr(dataL()))
+  Call MPtr.ZeroSAPtr(ArrPtr(dataR()))
+  Call MPtr.ZeroSAPtr(ArrPtr(xx()))
   Set Multiply = X
 End Function
 ''' <summary>Matrix-matrix multiplication.</summary>
 'Public Shared Function op_MulM(ByVal left As Matrix, ByVal right As Matrix) As Matrix
-Public Function op_MulM(left As Matrix, right As Matrix) As Matrix
-  If left Is Nothing Then
+Public Function op_MulM(Left As Matrix, Right As Matrix) As Matrix
+  If Left Is Nothing Then
     'Throw New ArgumentNullException("left")
     MsgBox "ArgumentNull: " & "left"
   End If
-  If right Is Nothing Then
+  If Right Is Nothing Then
     'Throw New ArgumentNullException("right")
     MsgBox "ArgumentNull: " & "right"
   End If
   'Return Multiply(left, right)
-  Set op_MulM = Multiply(left, right)
+  Set op_MulM = Multiply(Left, Right)
 End Function 'Operator
 ''' <summary>Returns the LHS solution vetor if the matrix is square or the least squares solution otherwise.</summary>
 Public Function Solve(rightHandSide As Matrix) As Matrix
@@ -632,7 +632,7 @@ Public Property Get Trace() As Double
   'Get
     'Dim ttrace As Double: ttrace = 0
     Dim i As Long
-    For i = 0 To Math.MinL(m_rows, m_columns) - 1
+    For i = 0 To MMath.MinLng(m_rows, m_columns) - 1
       Trace = Trace + data(i, i)
     Next
     'Return ttrace
@@ -644,15 +644,17 @@ End Property
 Public Function RandomM(ByVal Rows As Long, ByVal Columns As Long) As Matrix
   Dim X As Matrix: Set X = MNew.Matrix(Rows, Columns)
 '  Dim xx() As Double: xx() = X.pArray
-  Dim xx() As Double: Call AssignArray(ArrPtr(xx), X.pArray)
+  Dim xx() As Double: Call MPtr.AssignArray(ArrPtr(xx), X.pArray)
   Dim i As Long, j As Long
+  Randomize Timer
   For i = 0 To Rows - 1
     For j = 0 To Columns - 1
-      xx(i, j) = Random.NextDouble()
+      xx(i, j) = VBA.Math.Rnd(1) 'MPtr.Rnd_NextDouble()
     Next
   Next
   'Return X
-  Call MArray.ZeroSAPtr(ArrPtr(xx()))
+  'Call MPtr.ZeroSAPtr(ArrPtr(xx()))
+  MPtr.ZeroSAPtr ArrPtr(xx())
   Set RandomM = X
 End Function
 ''' <summary>Returns a diagonal matrix of the given size.</summary>
@@ -672,7 +674,7 @@ Public Function Diagonal(ByVal Rows As Long, ByVal Columns As Long, ByVal Value 
     Next
   Next
   'Return X
-  Call MArray.ZeroSAPtr(ArrPtr(xx()))
+  Call MPtr.ZeroSAPtr(ArrPtr(xx()))
   Set Diagonal = X
 End Function
 ''' <summary>Returns the matrix in a textual form.</summary>
@@ -696,17 +698,17 @@ Public Function ToString() As String
   'End Using
 End Function
 'Private Shared Function Hypotenuse(ByVal a As Double, ByVal b As Double) As Double
-Private Function Hypotenuse(ByVal A As Double, ByVal B As Double) As Double
+Private Function Hypotenuse(ByVal A As Double, ByVal b As Double) As Double
   Dim r As Double
-  If VBA.Math.Abs(A) > VBA.Math.Abs(B) Then
-    r = B / A
+  If VBA.Math.Abs(A) > VBA.Math.Abs(b) Then
+    r = b / A
     'Return Math.Abs(a) * Math.Sqrt(1 + r * r)
     Hypotenuse = VBA.Math.Abs(A) * VBA.Math.Sqr(1 + r * r): Exit Function
   End If
-  If B <> 0 Then
-    r = A / B
+  If b <> 0 Then
+    r = A / b
     'Return Math.Abs(b) * Math.Sqrt(1 + r * r)
-    Hypotenuse = VBA.Math.Abs(B) * VBA.Math.Sqr(1 + r * r): Exit Function
+    Hypotenuse = VBA.Math.Abs(b) * VBA.Math.Sqr(1 + r * r): Exit Function
   End If
   'Return 0
   Hypotenuse = 0

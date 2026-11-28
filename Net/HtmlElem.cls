@@ -25,9 +25,15 @@ Private m_bEnd    As Boolean
     'Set m_InnElem = New Collection
 'End Sub
 
-Public Sub New_(aName As String)
-    m_Name = aName
+Public Sub New_(Name As String)
+    m_Name = Name
 End Sub
+
+'Copy to MNew:
+'Public Function HtmlElem(ByVal Name As String) As HtmlElem
+'    Set HtmlElem = New HtmlElem: HtmlElem.New_ Name
+'End Function
+
 Public Function SetInnText(s As String) As HtmlElem
     m_InnText = s
     Set SetInnText = Me

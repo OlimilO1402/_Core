@@ -60,7 +60,7 @@ Friend Sub New_(ByVal Value As Matrix)
     End If
     mRdiag(k) = -nrm
   Next
-  Call MArray.ZeroSAPtr(ArrPtr(qr()))
+  Call MPtr.ZeroSAPtr(ArrPtr(qr()))
 End Sub
 ''' <summary>Least squares solution of <c>A * X = B</c></summary>
 ''' <param name="value">Right-hand-side matrix with as many rows as <c>A</c> and any number of columns.</param>
@@ -111,8 +111,8 @@ Public Function Solve(ByVal Value As Matrix) As Matrix
       Next
     Next
   Next
-  Call MArray.ZeroSAPtr(ArrPtr(xx()))
-  Call MArray.ZeroSAPtr(ArrPtr(qr()))
+  Call MPtr.ZeroSAPtr(ArrPtr(xx()))
+  Call MPtr.ZeroSAPtr(ArrPtr(qr()))
   Set Solve = X.Submatrix(0, n - 1, 0, count - 1)
   'Return X.Submatrix(0, n - 1, 0, count - 1)
 End Function
@@ -153,8 +153,8 @@ Public Property Get UpperTriangularFactor() As Matrix
         End If
       Next
     Next
-    Call MArray.ZeroSAPtr(ArrPtr(xx()))
-    Call MArray.ZeroSAPtr(ArrPtr(qr()))
+    Call MPtr.ZeroSAPtr(ArrPtr(xx()))
+    Call MPtr.ZeroSAPtr(ArrPtr(qr()))
     'Return X
     Set UpperTriangularFactor = X
   'End Get
@@ -187,23 +187,23 @@ Public Property Get OrthogonalFactor() As Matrix
       Next
     Next
     'Return X
-    Call MArray.ZeroSAPtr(ArrPtr(xx()))
-    Call MArray.ZeroSAPtr(ArrPtr(qr()))
+    Call MPtr.ZeroSAPtr(ArrPtr(xx()))
+    Call MPtr.ZeroSAPtr(ArrPtr(qr()))
     Set OrthogonalFactor = X
   'End Get
 End Property
 'Private Shared Function Hypotenuse(ByVal a As Double, ByVal b As Double) As Double
-Private Function Hypotenuse(ByVal A As Double, ByVal B As Double) As Double
+Private Function Hypotenuse(ByVal A As Double, ByVal b As Double) As Double
 Dim r As Double
-  If VBA.Math.Abs(A) > VBA.Math.Abs(B) Then
-    r = B / A
+  If VBA.Math.Abs(A) > VBA.Math.Abs(b) Then
+    r = b / A
     'Return VBA.Math.Abs(a) * Math.Sqrt(1 + r * r)
     Hypotenuse = VBA.Math.Abs(A) * VBA.Math.Sqr(1 + r * r): Exit Function
   End If
-  If B <> 0 Then
-    r = A / B
+  If b <> 0 Then
+    r = A / b
     'Return VBA.Math.Abs(b) * Math.Sqrt(1 + r * r)
-    Hypotenuse = VBA.Math.Abs(B) * VBA.Math.Sqr(1 + r * r): Exit Function
+    Hypotenuse = VBA.Math.Abs(b) * VBA.Math.Sqr(1 + r * r): Exit Function
   End If
   'Return 0
   Hypotenuse = 0

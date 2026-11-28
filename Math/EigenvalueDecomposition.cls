@@ -173,7 +173,7 @@ Private Sub tred2()
   e(0) = 0
 End Sub
 Private Sub tql2()
-  Dim i As Long, j As Long, k As Long, L As Long, m As Long
+  Dim i As Long, j As Long, k As Long, l As Long, m As Long
   Dim iter As Long
   Dim g As Double, h As Double, p As Double, r As Double
   Dim dl1 As Double, el1 As Double
@@ -188,11 +188,11 @@ Private Sub tql2()
   e(mN - 1) = 0
   Dim f As Double ' = 0
   Dim tst1 As Double ' = 0
-  Dim eps As Double: eps = Math.Pow(2, -52)
-  For L = 0 To mN - 1
+  Dim eps As Double: eps = MMath.Pow(2, -52)
+  For l = 0 To mN - 1
     ' Find small subdiagonal element.
-    tst1 = Math.MaxD(tst1, VBA.Math.Abs(d(L)) + VBA.Math.Abs(e(L)))
-    m = L
+    tst1 = MMath.MaxDbl(tst1, VBA.Math.Abs(d(l)) + VBA.Math.Abs(e(l)))
+    m = l
     Do While m < mN
       If VBA.Math.Abs(e(m)) <= eps * tst1 Then
         'Exit While 'Do
@@ -201,23 +201,23 @@ Private Sub tql2()
       m = m + 1
     Loop 'End While
     ' If m == l, d[l] is an eigenvalue, otherwise, iterate.
-    If m > L Then
+    If m > l Then
       iter = 0
       Do
         iter = iter + 1
         ' (Could check iteration count here.)
         ' Compute implicit shift
-        g = d(L)
-        p = (d(L + 1) - g) / (2 * e(L))
+        g = d(l)
+        p = (d(l + 1) - g) / (2 * e(l))
         r = Hypotenuse(p, 1)
         If p < 0 Then
           r = -r
         End If
-        d(L) = e(L) / (p + r)
-        d(L + 1) = e(L) * (p + r)
-        dl1 = d(L + 1)
-        h = g - d(L)
-        For i = L + 2 To mN - 1
+        d(l) = e(l) / (p + r)
+        d(l + 1) = e(l) * (p + r)
+        dl1 = d(l + 1)
+        h = g - d(l)
+        For i = l + 2 To mN - 1
           d(i) = d(i) - h
         Next
         f = f + h
@@ -226,10 +226,10 @@ Private Sub tql2()
         c = 1
         c2 = c
         c3 = c
-        el1 = e(L + 1)
+        el1 = e(l + 1)
         s = 0
         s2 = 0
-        For i = m - 1 To L Step -1
+        For i = m - 1 To l Step -1
           c3 = c2
           c2 = c
           s2 = s
@@ -248,14 +248,14 @@ Private Sub tql2()
             mV(k, i) = c * mV(k, i) - s * h
           Next
         Next
-        p = -s * s2 * c3 * el1 * e(L) / dl1
-        e(L) = s * p
+        p = -s * s2 * c3 * el1 * e(l) / dl1
+        e(l) = s * p
         ' Check for convergence.
-        d(L) = c * p
-      Loop While VBA.Math.Abs(e(L)) > eps * tst1
+        d(l) = c * p
+      Loop While VBA.Math.Abs(e(l)) > eps * tst1
     End If
-    d(L) = d(L) + f
-    e(L) = 0
+    d(l) = d(l) + f
+    e(l) = 0
   Next
   For i = 0 To mN - 2
     ' Sort eigenvalues and corresponding vectors.
@@ -382,15 +382,15 @@ Private Sub hqr2()
   ' This is derived from the Algol procedure hqr2, by Martin and Wilkinson, Handbook for Auto. Comp.,
   ' Vol.ii-Linear Algebra, and the corresponding  Fortran subroutine in EISPACK.
   Dim i As Long, j As Long, k As Long
-  Dim L As Long, m As Long
+  Dim l As Long, m As Long
   Dim nn As Long: nn = mN
   Dim n As Long: n = nn - 1
   Dim low As Long ': low = 0
   Dim high As Long: high = nn - 1
-  Dim eps As Double: eps = Math.Pow(2, -52)
+  Dim eps As Double: eps = MMath.Pow(2, -52)
   Dim exshift As Double ' = 0
   Dim p As Double, q As Double, r As Double, s As Double, t As Double
-  Dim w As Double, X As Double, y As Double, z As Double ' = 0
+  Dim w As Double, X As Double, Y As Double, z As Double ' = 0
   Dim iter As Long
   Dim notlast As Boolean
   Dim ra As Double, SA As Double, vr As Double, vi As Double
@@ -401,7 +401,7 @@ Private Sub hqr2()
       d(i) = mH(i, i)
       e(i) = 0
     End If
-    For j = Math.MaxL(i - 1, 0) To nn - 1
+    For j = MMath.MaxLng(i - 1, 0) To nn - 1
       norm = norm + VBA.Math.Abs(mH(i, j))
     Next
   Next
@@ -409,26 +409,26 @@ Private Sub hqr2()
   iter = 0
   While n >= low
     ' Look for single small sub-diagonal element
-    L = n
-    Do While L > low
-      s = VBA.Math.Abs(mH(L - 1, L - 1)) + VBA.Math.Abs(mH(L, L))
+    l = n
+    Do While l > low
+      s = VBA.Math.Abs(mH(l - 1, l - 1)) + VBA.Math.Abs(mH(l, l))
       If s = 0 Then
         s = norm
       End If
-      If VBA.Math.Abs(mH(L, L - 1)) < eps * s Then
+      If VBA.Math.Abs(mH(l, l - 1)) < eps * s Then
         Exit Do 'Exit While 'Do
       End If
-      L = L - 1
+      l = l - 1
     Loop 'End While
     ' Check for convergence
-    If L = n Then
+    If l = n Then
       ' One root found
       mH(n, n) = mH(n, n) + exshift
       d(n) = mH(n, n)
       e(n) = 0
       n = n - 1
       iter = 0
-    ElseIf L = n - 1 Then
+    ElseIf l = n - 1 Then
       ' Two roots found
       w = mH(n, n - 1) * mH(n - 1, n)
       p = (mH(n - 1, n - 1) - mH(n, n)) / 2
@@ -485,10 +485,10 @@ Private Sub hqr2()
       ' No convergence yet
       ' Form shift
       X = mH(n, n)
-      y = 0
+      Y = 0
       w = 0
-      If L < n Then
-        y = mH(n - 1, n - 1)
+      If l < n Then
+        Y = mH(n - 1, n - 1)
         w = mH(n, n - 1) * mH(n - 1, n)
       End If
       ' Wilkinson's original ad hoc shift
@@ -499,36 +499,36 @@ Private Sub hqr2()
         Next
         s = VBA.Math.Abs(mH(n, n - 1)) + VBA.Math.Abs(mH(n - 1, n - 2))
         X = 0.75 * s
-        y = X
+        Y = X
         w = -0.4375 * s * s
       End If
       ' MATLAB's new ad hoc shift
       If iter = 30 Then
-        s = (y - X) / 2
+        s = (Y - X) / 2
         s = s * s + w
         If s > 0 Then
           s = VBA.Math.Sqr(s)
-          If y < X Then
+          If Y < X Then
             s = -s
           End If
-          s = X - w / ((y - X) / 2 + s)
+          s = X - w / ((Y - X) / 2 + s)
           For i = low To n
             mH(i, i) = mH(i, i) - s
           Next
           exshift = exshift + s
           w = 0.964
-          y = w
-          X = y
+          Y = w
+          X = Y
         End If
       End If
       iter = iter + 1
       ' Look for two consecutive small sub-diagonal elements
       m = n - 2
       'While m >= L
-      Do While m >= L
+      Do While m >= l
         z = mH(m, m)
         r = X - z
-        s = y - z
+        s = Y - z
         p = (r * s - w) / mH(m + 1, m) + mH(m, m + 1)
         q = mH(m + 1, m + 1) - z - r - s
         r = mH(m + 2, m + 1)
@@ -536,7 +536,7 @@ Private Sub hqr2()
         p = p / s
         q = q / s
         r = r / s
-        If m = L Then
+        If m = l Then
           Exit Do 'Exit While 'Do
         End If
         If VBA.Math.Abs(mH(m, m - 1)) * (VBA.Math.Abs(q) + VBA.Math.Abs(r)) < eps * (VBA.Math.Abs(p) * (VBA.Math.Abs(mH(m - 1, m - 1)) + VBA.Math.Abs(z) + VBA.Math.Abs(mH(m + 1, m + 1)))) Then
@@ -574,12 +574,12 @@ Private Sub hqr2()
         If s <> 0 Then
           If k <> m Then
             mH(k, k - 1) = -s * X
-          ElseIf L <> m Then
+          ElseIf l <> m Then
             mH(k, k - 1) = -mH(k, k - 1)
           End If
           p = p + s
           X = p / s
-          y = q / s
+          Y = q / s
           z = r / s
           q = q / p
           r = r / p
@@ -591,11 +591,11 @@ Private Sub hqr2()
               mH(k + 2, j) = mH(k + 2, j) - p * z
             End If
             mH(k, j) = mH(k, j) - p * X
-            mH(k + 1, j) = mH(k + 1, j) - p * y
+            mH(k + 1, j) = mH(k + 1, j) - p * Y
           Next
-          For i = 0 To Math.MinL(n, k + 3)
+          For i = 0 To MMath.MinLng(n, k + 3)
             ' Column modification
-            p = X * mH(i, k) + y * mH(i, k + 1)
+            p = X * mH(i, k) + Y * mH(i, k + 1)
             If notlast Then
               p = p + z * mH(i, k + 2)
               mH(i, k + 2) = mH(i, k + 2) - p * r
@@ -605,7 +605,7 @@ Private Sub hqr2()
           Next
           For i = low To high
             ' Accumulate transformations
-            p = X * mV(i, k) + y * mV(i, k + 1)
+            p = X * mV(i, k) + Y * mV(i, k + 1)
             If notlast Then
               p = p + z * mV(i, k + 2)
               mV(i, k + 2) = mV(i, k + 2) - p * r
@@ -626,25 +626,25 @@ Private Sub hqr2()
     q = e(n)
     ' Real vector
     If q = 0 Then
-      L = n
+      l = n
       mH(n, n) = 1
       For i = n - 1 To 0 Step -1
         w = mH(i, i) - p
         r = 0
-        For j = L To n
+        For j = l To n
           r = r + mH(i, j) * mH(j, n)
         Next
         If e(i) < 0 Then
           z = w
           s = r
         Else
-          L = i
+          l = i
           If e(i) = 0 Then
             mH(i, n) = IIf((w <> 0), (-r / w), (-r / (eps * norm)))
           Else
             ' Solve real equations
             X = mH(i, i + 1)
-            y = mH(i + 1, i)
+            Y = mH(i + 1, i)
             q = (d(i) - p) * (d(i) - p) + e(i) * e(i)
             t = (X * s - z * r) / q
             mH(i, n) = t
@@ -652,7 +652,7 @@ Private Sub hqr2()
             If VBA.Math.Abs(X) > VBA.Math.Abs(z) Then
               mH(i + 1, n) = ((-r - w * t) / X)
             Else
-              mH(i + 1, n) = ((-s - y * t) / z)
+              mH(i + 1, n) = ((-s - Y * t) / z)
             End If
           End If
           ' Overflow control
@@ -666,7 +666,7 @@ Private Sub hqr2()
       Next
     ElseIf q < 0 Then
       ' Complex vector
-      L = n - 1
+      l = n - 1
       ' Last vector component imaginary so matrix is triangular
       If VBA.Math.Abs(mH(n, n - 1)) > VBA.Math.Abs(mH(n - 1, n)) Then
         mH(n - 1, n - 1) = q / mH(n, n - 1)
@@ -681,7 +681,7 @@ Private Sub hqr2()
       For i = n - 2 To 0 Step -1
         ra = 0
         SA = 0
-        For j = L To n
+        For j = l To n
           ra = ra + mH(i, j) * mH(j, n - 1)
           SA = SA + mH(i, j) * mH(j, n)
         Next
@@ -691,7 +691,7 @@ Private Sub hqr2()
           r = ra
           s = SA
         Else
-          L = i
+          l = i
           If e(i) = 0 Then
             Call cdiv(-ra, -SA, w, q)
             mH(i, n - 1) = cdivr
@@ -699,11 +699,11 @@ Private Sub hqr2()
           Else
             ' Solve complex equations
             X = mH(i, i + 1)
-            y = mH(i + 1, i)
+            Y = mH(i + 1, i)
             vr = (d(i) - p) * (d(i) - p) + e(i) * e(i) - q * q
             vi = (d(i) - p) * 2 * q
             If vr = 0 And vi = 0 Then
-              vr = eps * norm * (VBA.Math.Abs(w) + VBA.Math.Abs(q) + VBA.Math.Abs(X) + VBA.Math.Abs(y) + VBA.Math.Abs(z))
+              vr = eps * norm * (VBA.Math.Abs(w) + VBA.Math.Abs(q) + VBA.Math.Abs(X) + VBA.Math.Abs(Y) + VBA.Math.Abs(z))
             End If
             Call cdiv(X * r - z * ra + q * SA, X * s - z * SA - q * ra, vr, vi)
             mH(i, n - 1) = cdivr
@@ -712,13 +712,13 @@ Private Sub hqr2()
               mH(i + 1, n - 1) = (-ra - w * mH(i, n - 1) + q * mH(i, n)) / X
               mH(i + 1, n) = (-SA - w * mH(i, n) - q * mH(i, n - 1)) / X
             Else
-              Call cdiv(-r - y * mH(i, n - 1), -s - y * mH(i, n), z, q)
+              Call cdiv(-r - Y * mH(i, n - 1), -s - Y * mH(i, n), z, q)
               mH(i + 1, n - 1) = cdivr
               mH(i + 1, n) = cdivi
             End If
           End If
           ' Overflow control
-          t = Math.MaxL(VBA.Math.Abs(mH(i, n - 1)), VBA.Math.Abs(mH(i, n)))
+          t = MMath.MaxLng(VBA.Math.Abs(mH(i, n - 1)), VBA.Math.Abs(mH(i, n)))
           If (eps * t) * t > 1 Then
             For j = i To n
               mH(j, n - 1) = mH(j, n - 1) / t
@@ -741,7 +741,7 @@ Private Sub hqr2()
       ' Vectors of isolated roots
       ' Back transformation to get eigenvectors of original matrix
       z = 0
-      For k = low To Math.MinL(j, high)
+      For k = low To MMath.MinLng(j, high)
         z = z + mV(i, k) * mH(k, j)
       Next
       mV(i, j) = z
@@ -791,20 +791,20 @@ Public Property Get DiagonalMatrix() As Matrix
         xx(i, i - 1) = e(i)
       End If
     Next
-    Call MArray.ZeroSAPtr(ArrPtr(xx()))
+    Call MPtr.ZeroSAPtr(ArrPtr(xx()))
     Set DiagonalMatrix = X
   'End Get
 End Property
 'Private Shared Function Hypotenuse(ByVal a As Double, ByVal b As Double) As Double
-Private Function Hypotenuse(ByVal A As Double, ByVal B As Double) As Double
+Private Function Hypotenuse(ByVal A As Double, ByVal b As Double) As Double
   Dim r As Double
-  If VBA.Math.Abs(A) > VBA.Math.Abs(B) Then
-    r = B / A
+  If VBA.Math.Abs(A) > VBA.Math.Abs(b) Then
+    r = b / A
     Hypotenuse = VBA.Math.Abs(A) * VBA.Math.Sqr(1 + r * r): Exit Function
   End If
-  If B <> 0 Then
-    r = A / B
-    Hypotenuse = VBA.Math.Abs(B) * VBA.Math.Sqr(1 + r * r): Exit Function
+  If b <> 0 Then
+    r = A / b
+    Hypotenuse = VBA.Math.Abs(b) * VBA.Math.Sqr(1 + r * r): Exit Function
   End If
   Hypotenuse = 0
 End Function

@@ -3,7 +3,44 @@ Option Explicit
 
 'In this module you can find everything you need concerning pointers in general and for proper working with it, LongPtr, safearray, udt-pointer, byte-swapper, array-ptr, function and collection
 
+Private Type SafeArray
+    cDims      As Integer     ' 2 Anzahl der Dimensionen
+    fFeatures  As Integer     ' 2 different Flags
+    cbElements As Long        ' 4 Anzahl an Bytes per Element
+    cLocks     As Long        ' 4 Anzahl der Locks, wenn auf Array zugegriffen wird
+    pvData     As Long        ' 4 Pointer zum Speicheranfang der Daten
+    cElements  As Long        ' 4 Anzahl der Elemente die in der ersten Dimension erlaubt sind
+    lLBound    As Long        ' 4 unterster Index der ersten Dimension
+End Type
+
+Private Type SafeArrayBound
+    cElements  As Long        ' 4 Anzahl der Elemente die je Dimension erlaubt sind
+    lLBound    As Long        ' 4 Unterster Index der Dimension
+End Type
+
+Private Type SafeArray2D
+  cDims        As Integer
+  fFeatures    As Integer
+  cbElements   As Long
+  cLocks       As Long
+  pvData       As Long
+  Bounds(0 To 1) As SafeArrayBound
+End Type
+
+
 'this Enum will be used in the SafeArray-descriptor
+'
+'Private Const FADF_AUTO        As Long = &H1&
+'Private Const FADF_STATIC      As Long = &H2&
+'Private Const FADF_EMBEDDED    As Long = &H4&
+'Private Const FADF_FIXEDSIZE   As Long = &H10&
+'Private Const FADF_RECORD      As Long = &H20&
+'Private Const FADF_HAVEIID     As Long = &H40&
+'Private Const FADF_HAVEVARTYPE As Long = &H80&
+'Private Const FADF_BSTR        As Long = &H100&
+'Private Const FADF_UNKNOWN     As Long = &H200&
+'Private Const FADF_DISPATCH    As Long = &H400&
+'Private Const FADF_VARIANT     As Long = &H800&
 Public Enum SAFeature
     FADF_AUTO = &H1         ' An array that is allocated on the stack.
     FADF_STATIC = &H2       ' An array that is statically allocated.
@@ -192,6 +229,14 @@ End Type
     Public Declare Function lstrlenW Lib "kernel32" (ByVal lpString As LongPtr) As Long
     Public Declare Function lstrcpyW Lib "kernel32" (ByVal lpStrDst As LongPtr, ByVal lpStrSrc As LongPtr) As Long
     
+    Public Declare Function SafeArrayCreate Lib "oleaut32" (ByVal vt As Integer, ByVal cDims As Long, ByRef rgsabound As SafeArrayBound) As Long
+    Public Declare Function SafeArrayCreateEx Lib "oleaut32" (ByVal vt As Integer, ByVal cDims As Long, ByRef rgsabound As SafeArrayBound, ByRef pvExtra As Any) As Long
+    Public Declare Function SafeArrayCreateVector Lib "oleaut32" (ByVal vt As Integer, ByVal lLBound As Long, ByVal cElements As Long) As Long
+    Public Declare Function SafeArrayCreateVectorEx Lib "oleaut32" (ByVal vt As Integer, ByVal lLBound As Long, ByVal cElements As Long, ByRef pvExtra As Any) As Long
+    Public Declare Function SafeArrayGetDim Lib "oleaut32" (ByRef pSA As SafeArray) As Long
+    Public Declare Function SafeArrayGetElemsize Lib "oleaut32" (ByRef pSA As SafeArray) As Long
+    
+    
 #End If
 ' ^ ' ############################## ' ^ '    All Copy Memory Functions    ' ^ ' ############################## ' ^ '
 
@@ -281,9 +326,235 @@ End Property
 Public Sub ZeroSAPtr(ByVal pArr As LongPtr)
     RtlZeroMemory ByVal pArr, MPtr.SizeOf_LongPtr
 End Sub
+
 ' ^ ############################## ^ '    Array-Ptr Functions    ' ^ ############################## ^ '
 
 ' v ############################## v '    Array Functions   ' v ############################## v '
+
+'Public Shared Function BinarySearch(ByVal array As System.Array, ByVal value As Object) As Integer
+Public Function BinarySearch(ByVal pVarPtrArr As LongPtr, ByVal aPtrValue As LongPtr) As Long
+'Zusammenfassung:
+' Durchsucht ein ganzes sortiertes eindimensionales System.Array nach einem
+' bestimmten Element. Dazu wird die von jedem Element des System.Array und
+' vom angegebenen Objekt implementierte System.IComparable-Schnittstelle verwendet.
+'Parameter:
+' array: Das zu durchsuchende eindimensionale System.Array.
+' value: Das Objekt, nach dem gesucht werden soll.
+'Rückgabewerte:
+' Der Index des angegebenen value im angegebenen array, sofern value gefunden wurde.
+' – oder – Eine negative Zahl, die das bitweise Komplement des Index des ersten
+' Elements darstellt, das größer als value ist, wenn value nicht gefunden wurde
+' und value kleiner als mindestens ein Element von array ist.
+' – oder – Eine negative Zahl, die das bitweise Komplement von 1 + Index des
+' letzten Elements darstellt, wenn value nicht gefunden wurde und value größer
+' als alle Elemente von array ist.
+'Ok wir durchsuchen den Speicherbereich
+Try: On Error GoTo Catch
+    Dim SA      As SafeArray: SA = GetArrayDescriptor(pVarPtrArr)
+    Dim nBCount As Long: nBCount = SA.cbElements
+    Dim pE1     As LongPtr:  pE1 = SA.pvData
+    Dim aPtr    As LongPtr
+    For BinarySearch = 0 To SA.cElements
+        aPtr = UnsignedAdd(pE1, BinarySearch * nBCount)
+        If IsEqualMemory(aPtr, aPtrValue, nBCount) Then Exit Function
+    Next
+    'ne kein bitweises Komplement
+    'einfach nur'n simples -1 für nicht gefunden
+    BinarySearch = -1
+    Exit Function
+Catch:
+  'BinarySearch = 0
+End Function
+
+
+'Public Shared Sub Copy(ByVal sourceArray As System.Array, ByVal destinationArray As System.Array, ByVal length As Integer)
+'Public Shared Sub Copy(ByVal sourceArray As System.Array, ByVal destinationArray As System.Array, ByVal length As Long)
+Public Function Copy(VarPtrArrSrc As LongPtr, VarPtrArrDst As LongPtr, Length As Long) As Boolean
+'Zusammenfassung:
+' Kopiert einen mit dem ersten Element beginnenden Elementbereich eines
+' System.Array und fügt ihn ab dem ersten Element in ein anderes System.Array ein.
+' Die Länge wird als 32-Bit-Ganzzahl angegeben.
+'
+'Parameter:
+' sourceArray:      Das System.Array, das die zu kopierenden Daten enthält.
+' destinationArray: Das System.Array, das die Daten empfängt.
+' length:           Eine 32-Bit-Ganzzahl, die die Anzahl der zu kopierenden Elemente
+'                   darstellt.
+Try: On Error GoTo Catch
+    Dim srcSA As SafeArray: srcSA = GetArrayDescriptor(VarPtrArrSrc)
+    Dim dstSA As SafeArray: dstSA = GetArrayDescriptor(VarPtrArrDst)
+    'die Anzahl der zu kopierenden Bytes ermitteln
+    Dim nBCount As Long
+    nBCount = Length * srcSA.cbElements 'bpe
+    Dim pSrcToF As LongPtr: pSrcToF = srcSA.pvData
+    Dim pDstToF As LongPtr: pDstToF = dstSA.pvData
+    'der eigentliche Kopiervorgang des Speicherbereichs
+    RtlMoveMemory ByVal pDstToF, ByVal pSrcToF, nBCount
+    Copy = True
+    Exit Function
+Catch:
+    Copy = False
+End Function
+
+Public Function GetArrayDescriptor(ByVal pArr As LongPtr) As SafeArray
+    Dim pSA As LongPtr
+    'pSA = DeRef(pArr)
+    RtlMoveMemory pSA, ByVal pArr, SizeOf_LongPtr
+    'Make sure we have a descriptor
+    If pSA Then
+        'Copy the SafeArray descriptor
+        RtlMoveMemory GetArrayDescriptor, ByVal pSA, LenB(GetArrayDescriptor)
+    End If
+End Function
+
+Private Function UnsignedAdd(start As LongPtr, Incr As LongPtr) As LongPtr
+' This function is useful when doing pointer arithmetic,
+' but note it only works for positive values of Incr
+    If start And &H80000000 Then 'Start < 0
+        UnsignedAdd = start + Incr
+    ElseIf (start Or &H80000000) < -Incr Then
+        UnsignedAdd = start + Incr
+    Else
+        UnsignedAdd = (start + &H80000000) + (Incr + &H80000000)
+    End If
+End Function
+
+Public Function CopyB(ByVal pFirstElemSrc As LongPtr, ByVal pFirstElemDst As LongPtr, ByVal nBLength As Long) As Boolean
+'Wenn Elementgröße, und VarPtrFirstElm bekannt sind,
+'dann ist diese Funktion auch möglich
+'Achtung in den Funktionen des System.Array von .NET
+'wird immer zuerst Source und dann Destination angegeben
+'bei der Function RtlMoveMemory ist es genau andersherum
+'also zuerst Destination und dann Source angeben.
+'das ist meines erachtens auch näher an der Zuweisung
+'( A = B : wo A:Destination, B:Source)
+Try: On Error GoTo Catch
+    RtlMoveMemory ByVal pFirstElemDst, ByVal pFirstElemSrc, nBLength
+    CopyB = True
+    Exit Function
+Catch:
+    CopyB = False
+    MsgBox "Error in CopyB"
+End Function
+'Public Overridable Sub CopyTo(ByVal array As System.Array, ByVal index As Integer)
+'Public Overridable Sub CopyTo(ByVal array As System.Array, ByVal index As Long)
+
+'Public Shared Sub Copy(ByVal sourceArray As System.Array, ByVal sourceIndex As Integer, ByVal destinationArray As System.Array, ByVal destinationIndex As Integer, ByVal length As Integer)
+'Public Shared Sub Copy(ByVal sourceArray As System.Array, ByVal sourceIndex As Long, ByVal destinationArray As System.Array, ByVal destinationIndex As Long, ByVal length As Long)
+Public Function CopyI(ByVal pArrSrc As LongPtr, ByVal srcIndex As Long, ByVal pArrDst As LongPtr, ByVal dstIndex As Long, ByVal Length As Long) As Boolean
+'Zusammenfassung:
+' Kopiert einen beim angegebenen Quellindex beginnenden Elementbereich eines
+' System.Array und fügt ihn ab dem angegebenen Zielindex in ein anderes System.Array
+' ein. Die Länge und die Indizes werden als 32-Bit-Ganzzahlen angegeben.
+'
+'Parameter:
+' sourceArray:      Das System.Array, das die zu kopierenden Daten enthält.
+' sourceIndex:      Eine 32-Bit-Ganzzahl, die den Index im sourceArray angibt,
+'                   ab dem kopiert werden soll.
+' destinationArray: Das System.Array, das die Daten empfängt.
+' destinationIndex: Eine 32-Bit-Ganzzahl, die den Index im destinationArray angibt,
+'                   ab dem gespeichert werden soll.
+' length:           Eine 32-Bit-Ganzzahl, die die Anzahl der zu kopierenden Elemente
+'                   darstellt.
+Try: On Error GoTo Catch
+    Dim srcSA     As SafeArray: srcSA = GetArrayDescriptor(pArrSrc)
+    Dim dstSA     As SafeArray: dstSA = GetArrayDescriptor(pArrDst)
+    'die Anzahl der zu kopierenden Bytes ermitteln
+    Dim nBCount   As Long:    nBCount = Length * srcSA.cbElements 'bpe
+    Dim bytPerElm As Long:  bytPerElm = srcSA.cbElements
+    'die Zeiger berechnen
+    Dim pSrcToF   As LongPtr: pSrcToF = UnsignedAdd(srcSA.pvData, bytPerElm * srcIndex)
+    Dim pDstToF   As LongPtr: pDstToF = UnsignedAdd(dstSA.pvData, bytPerElm * dstIndex)
+    
+    'der eigentliche Kopiervorgang auf dem Speicherbereich
+    RtlMoveMemory ByVal pDstToF, ByVal pSrcToF, nBCount
+    
+    Exit Function
+Catch:
+    CopyI = False
+    MsgBox "Error in CopyI"
+End Function
+
+'Public Shared Sub Reverse(ByVal array As System.Array)
+'Public Shared Sub Reverse(ByVal array As System.Array, ByVal index As Integer, ByVal length As Integer)
+Public Sub Reverse(ByVal pArr As LongPtr, Optional index As Long = 0, Optional ByVal Length As Integer = -1)
+'Zusammenfassung:
+' Kehrt die Reihenfolge der Elemente im gesamten eindimensionalen System.Array um.
+' Kehrt die Reihenfolge der Elemente in einem Abschnitt des eindimensionalen System.Array um.
+'Parameter:
+' array:  Das umzukehrende eindimensionale System.Array.
+' index:  Der Startindex des umzukehrenden Abschnitts.
+' length: Die Anzahl der Elemente im umzukehrenden Abschnitt.
+Try: On Error GoTo Catch
+    Dim SA        As SafeArray:      SA = GetArrayDescriptor(pArr)
+    Dim pI0       As LongPtr:       pI0 = SA.pvData
+    Dim bytPerElm As Long:    bytPerElm = SA.cbElements
+    ReDim TempBA(0 To SA.cbElements - 1) As Byte
+    Dim pTempBAE1 As LongPtr: pTempBAE1 = VarPtr(TempBA(0))
+    Dim i As Long 'i: Schleifenzähler
+    If Length < 0 Then Length = SA.cElements
+    Dim pI  As LongPtr 'der Pointer von Element i
+    Dim pLI As LongPtr 'der Pointer von Element length-i
+    For i = index To (Length - 1) \ 2
+        pI = UnsignedAdd(pI0, i * bytPerElm)                 'Den Pointer von Element i ermitteln
+        pLI = UnsignedAdd(pI0, (Length - 1 - i) * bytPerElm) 'Den Pointer von Element length-i ermitteln
+        RtlMoveMemory ByVal pTempBAE1, ByVal pI, bytPerElm   'das Element i in den TempBA-Speicher kopieren
+        RtlMoveMemory ByVal pI, ByVal pLI, bytPerElm         'das Element Length-i in den Speicher von Element i kopieren
+        RtlMoveMemory ByVal pLI, ByVal pTempBAE1, bytPerElm  'das Element im TempBA-Speicher in den Speicher von Length-i kopieren
+    Next
+    Exit Sub
+Catch:
+    MsgBox "Error in Reverse"
+End Sub
+
+
+'Public Shared Sub Clear(ByVal array As System.Array, ByVal index As Integer, ByVal length As Integer)
+Public Sub Clear(pVarPtrArr As Long, index As Long, Length As Long)
+'Zusammenfassung:
+' Legt einen Bereich von Elementen des Array je nach Elementtyp auf
+' 0, false oder null fest.
+'
+'Parameter:
+' array:  Das System.Array, dessen Elemente gelöscht werden sollen.
+' index:  Der Startindex für den Bereich der zu löschenden Elemente.
+' length: Die Anzahl der zu löschenden Elemente.
+Try: On Error GoTo Catch
+    Dim SA As SafeArray:      SA = GetArrayDescriptor(pVarPtrArr)
+    'die Anzahl der zu löschenden Bytes ermitteln
+    Dim nBCount As Long: nBCount = Length * SA.cbElements
+    Dim pToM As LongPtr:    pToM = UnsignedAdd(SA.pvData, index * SA.cbElements)
+    Call RtlZeroMemory(ByVal pToM, nBCount)
+    Exit Sub
+Catch:
+    'Clear = False
+End Sub
+
+Public Sub CopyColPtr(ByVal pArrPtrDst As LongPtr, ByVal pVarPtrRow As LongPtr, ByVal cElements As Long)
+Try: On Error GoTo Catch
+    Dim pSA As LongPtr: pSA = DeRefF(pArrPtrDst)
+    Dim p   As LongPtr:   p = UnsignedAdd(pSA, 12) 'wieso 12?
+    'den Datenpointer kopieren
+    RtlMoveMemory ByVal p, pVarPtrRow, SizeOf_LongPtr
+    'die Anzahl kopieren
+    p = UnsignedAdd(p, SizeOf_LongPtr)
+    RtlMoveMemory ByVal p, cElements, SizeOf_LongPtr
+    Exit Sub
+Catch:
+    MsgBox "Error in CopyRowPtr"
+End Sub
+
+Public Sub AssignArray(ByVal pArrPtrDst As Long, ByVal pArrPtrSrc As Long)
+    RtlMoveMemory ByVal pArrPtrDst, ByVal pArrPtrSrc, SizeOf_LongPtr
+End Sub
+
+Public Sub ZeroPvData(ByVal pArr As LongPtr)
+    Dim pSA     As LongPtr:     pSA = DeRefF(pArr)
+    Dim ppvData As LongPtr: ppvData = UnsignedAdd(pSA, 12) 'wieso 12?
+    RtlZeroMemory ppvData, SizeOf_LongPtr
+End Sub
+
+
+
 
 Public Function Array_Count(Arr, Optional nDim As Long = 1) As Long
 Try: On Error GoTo Catch
@@ -297,7 +568,7 @@ End Function
 'Public ArrSng() As Single '... ArrSng = Array(1, 2, 3)
 'this function does:
 'ArrSng = ArrayT(vbSingle, 1!, 2!, 3!)
-Public Function ArrayT(Of_T As VbVarType, ParamArray Arr())
+Public Function ArrayT(ByVal Of_T As VbVarType, ParamArray Arr())
     Dim i As Long, u As Long: u = UBound(Arr)
     Select Case Of_T
     Case VbVarType.vbByte:      ReDim ArrayOfByt(0 To UBound(Arr)) As Byte
@@ -359,6 +630,14 @@ End Property
 'Dim pV As LongPtr: pV = VarPtr(V)
 'DeRef(pV) = 456: MsgBox V
 
+
+'it's just like VarPtr/ArrPtr
+Public Function DeRefF(ByVal pArr As LongPtr) As LongPtr
+    RtlMoveMemory DeRefF, ByVal pArr, SizeOf_LongPtr
+End Function
+
+
+
 ' v ############################## v '    Collection Functions    ' v ############################## v '
 Public Function Col_Contains(Col As Collection, Key As String) As Boolean
     'for this function all credits go to the incredible www.vb-tec.de alias Jost Schwider
@@ -366,7 +645,7 @@ Public Function Col_Contains(Col As Collection, Key As String) As Boolean
     On Error Resume Next
     '"Extras->Optionen->Allgemein->Unterbrechen bei Fehlern->Bei nicht verarbeiteten Fehlern"
     If IsEmpty(Col(Key)) Then: 'DoNothing
-    Col_Contains = (Err.Number = 0)
+    Col_Contains = (Err.number = 0)
     On Error GoTo 0
 End Function
 
@@ -435,7 +714,7 @@ Public Sub Col_ChangeKey(Col As Collection, OldIndexKey, NewKey As String)
 End Sub
 
 Public Sub Col_SwapItems(Col As Collection, ByVal i1 As Long, ByVal i2 As Long)
-    Dim c As Long: c = Col.Count
+    Dim c As Long: c = Col.count
     If c = 0 Then Exit Sub
     If i2 < i1 Then: Dim i_tmp As Long: i_tmp = i1: i1 = i2: i2 = i_tmp
     If i1 <= 0 Or c <= i1 Then Exit Sub
@@ -449,7 +728,7 @@ End Sub
 
 Public Sub Col_SwapItemsKey(Col As Collection, ByVal i1 As Long, ByVal Key1 As String, _
                                                ByVal i2 As Long, ByVal Key2 As String)
-    Dim c As Long: c = Col.Count
+    Dim c As Long: c = Col.count
     If c = 0 Then Exit Sub
     If i2 < i1 Then: Dim i_tmp As Long: i_tmp = i1: i1 = i2: i2 = i_tmp
     If i1 <= 0 Or c <= i1 Then Exit Sub
@@ -462,13 +741,13 @@ Public Sub Col_SwapItemsKey(Col As Collection, ByVal i1 As Long, ByVal Key1 As S
 End Sub
 
 Public Sub Col_MoveUp(Col As Collection, ByVal i As Long)
-    Dim c As Long: c = Col.Count
+    Dim c As Long: c = Col.count
     If i <= 1 Or c < i Then Exit Sub
     Col_SwapItems Col, i, i - 1
 End Sub
 
 Public Sub Col_MoveUpKey(Col As Collection, ByVal i As Long)
-    Dim c As Long: c = Col.Count
+    Dim c As Long: c = Col.count
     If i <= 1 Or c < i Then Exit Sub
     Dim i1 As Long: i1 = i
     Dim i2 As Long: i2 = i - 1
@@ -480,13 +759,13 @@ Public Sub Col_MoveUpKey(Col As Collection, ByVal i As Long)
 End Sub
 
 Public Sub Col_MoveDown(Col As Collection, ByVal i As Long)
-    Dim c As Long: c = Col.Count
+    Dim c As Long: c = Col.count
     If i < 1 Or c <= i Then Exit Sub
     Col_SwapItems Col, i, i + 1
 End Sub
 
 Public Sub Col_MoveDownKey(Col As Collection, ByVal i As Long)
-    Dim c As Long: c = Col.Count
+    Dim c As Long: c = Col.count
     If i < 1 Or c <= i Then Exit Sub
     Dim i1 As Long: i1 = i
     Dim i2 As Long: i2 = i + 1
@@ -507,7 +786,7 @@ End Sub
 
 Public Sub Col_ToListCtrl(Col As Collection, ComboBoxOrListBox, Optional ByVal addEmptyLineFirst As Boolean = False, Optional ByVal doPtrToItemData As Boolean = False)
     If Col Is Nothing Then Exit Sub
-    Dim i As Long, c As Long: c = Col.Count: If c = 0 Then Exit Sub
+    Dim i As Long, c As Long: c = Col.count: If c = 0 Then Exit Sub
     Dim vt As VbVarType: vt = VarType(Col.Item(1))
     Dim v, obj As Object
     With ComboBoxOrListBox
@@ -540,7 +819,7 @@ End Property
 
 Public Sub Col_Sort(Col As Collection)
     Set m_Col = Col
-    Dim c As Long: c = m_Col.Count
+    Dim c As Long: c = m_Col.count
     If c = 0 Then: Set m_Col = Nothing: Exit Sub
     Dim vt As VbVarType: vt = VarType(m_Col.Item(1))
     Select Case vt
@@ -600,7 +879,7 @@ End Function
 
 Private Sub Col_SwapVar(ByVal i1 As Long, ByVal i2 As Long)
     If i1 = i2 Then Exit Sub
-    Dim c As Long: c = m_Col.Count
+    Dim c As Long: c = m_Col.count
     If i2 < i1 Then: Dim i_tmp As Long: i_tmp = i1: i1 = i2: i2 = i_tmp
     Dim Var1: Var1 = m_Col.Item(i1)
     Dim Var2: Var2 = m_Col.Item(i2)
@@ -644,7 +923,7 @@ End Function
 
 Private Sub Col_SwapStr(ByVal i1 As Long, ByVal i2 As Long)
     If i1 = i2 Then Exit Sub
-    Dim c As Long: c = m_Col.Count
+    Dim c As Long: c = m_Col.count
     If i2 < i1 Then: Dim i_tmp As Long: i_tmp = i1: i1 = i2: i2 = i_tmp
     Dim Str1 As String: Str1 = m_Col.Item(i1)
     Dim Str2 As String: Str2 = m_Col.Item(i2)
@@ -687,7 +966,7 @@ End Function
 
 Private Sub Col_SwapObj(ByVal i1 As Long, ByVal i2 As Long)
     If i1 = i2 Then Exit Sub
-    Dim c As Long: c = m_Col.Count
+    Dim c As Long: c = m_Col.count
     If i2 < i1 Then: Dim i_tmp As Long: i_tmp = i1: i1 = i2: i2 = i_tmp
     Dim Obj1 As Object: Set Obj1 = m_Col.Item(i1)
     Dim Obj2 As Object: Set Obj2 = m_Col.Item(i2)
@@ -848,14 +1127,14 @@ Public Function VTablePtr(ByVal obj As Object) As LongPtr
     RtlMoveMemory VTablePtr, ByVal ObjPtr(obj), SizeOf_LongPtr
 End Function
 
-Public Property Get ObjectAddressOf(ByVal obj As Object, ByVal Index As Long) As LongPtr
+Public Property Get ObjectAddressOf(ByVal obj As Object, ByVal index As Long) As LongPtr
     Dim pVTable As LongPtr: pVTable = VTablePtr(obj) 'first DeRef
-    RtlMoveMemory ObjectAddressOf, ByVal pVTable + (7 + Index) * SizeOf_LongPtr, SizeOf_LongPtr
+    RtlMoveMemory ObjectAddressOf, ByVal pVTable + (7 + index) * SizeOf_LongPtr, SizeOf_LongPtr
 End Property
 
-Public Property Let ObjectAddressOf(ByVal obj As Object, ByVal Index As Long, ByVal Value As LongPtr)
+Public Property Let ObjectAddressOf(ByVal obj As Object, ByVal index As Long, ByVal Value As LongPtr)
     Dim pVTable As LongPtr: pVTable = VTablePtr(obj) 'first DeRef
-    RtlMoveMemory ByVal pVTable + (7 + Index) * SizeOf_LongPtr, Value, SizeOf_LongPtr
+    RtlMoveMemory ByVal pVTable + (7 + index) * SizeOf_LongPtr, Value, SizeOf_LongPtr
 End Property
 
 Public Function IsIUnknown(vObj) As Boolean
@@ -1115,7 +1394,7 @@ End Sub
 
 Public Sub RotateUDTArray(this As TByteSwapper, _
                           ByVal pData As Long, _
-                          ByVal Count As Long, _
+                          ByVal count As Long, _
                           ByRef udtDescription() As Integer)
     ' Rotiert die Elemente eines Array vom Typ eines beliebigen UD-Types
     ' this:  der ByteSwapper
@@ -1137,7 +1416,7 @@ Public Sub RotateUDTArray(this As TByteSwapper, _
     Next
     With this
         .pB.pvData = pData
-        For i = 0 To Count - 1
+        For i = 0 To count - 1
             For j = 0 To CountUDTElements - 1
                 ValLength = udtDescription(j)
                 .pB.cElements = Abs(ValLength)
@@ -1220,43 +1499,6 @@ Public Sub DeleteCharPointer(ByRef this As TCharPointer)
 End Sub
 
 ' ^ ############################## ^ '    CharPointer Functions   ' ^ ############################## ^ '
-
-' v ############################## v '      Random Functions      ' v ############################## v '
-Public Function RndInt8() As Integer
-    Randomize Timer
-    RndInt8 = CInt(Rnd * 255 - 128)
-End Function
-
-Public Function RndUInt8() As Byte
-    Randomize Timer
-    RndUInt8 = CByte(Rnd * 255)
-End Function
-
-Public Function RndInt16() As Integer
-    Randomize Timer
-    RndInt16 = CInt(Rnd * 65536 - 32768)
-End Function
-
-Public Function RndUInt16() As Long
-    Randomize Timer
-    RndUInt16 = CLng(Rnd * 65536)
-End Function
-
-Public Function RndInt32() As Long
-    Randomize Timer
-    RndInt32 = CLng(Rnd * 4294967296# - 2147483648#)
-End Function
-
-Public Function RndUInt32() 'As Decimal
-    Randomize Timer
-    RndUInt32 = CDec(Rnd * 4294967296#)
-End Function
-
-Public Function RndInt64() 'As Decimal
-    Randomize Timer
-    RndInt64 = CDec(CDec(Rnd) * CDec("18446744073709551614")) - CDec("9223372036854775808")
-End Function
-' ^ ############################## ^ '    Random Functions   ' ^ ############################## ^ '
 
 ' v ############################## v '    Special Functions    ' v ############################## v '
 Public Function IsAdmin() As Boolean

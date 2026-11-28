@@ -64,7 +64,7 @@ Friend Sub New_(Value As Matrix)
       For k = 0 To Columns - 1
         LUrowi(k) = lu(i, k)
       Next
-      kmax = Math.MinL(i, j)
+      kmax = MMath.MinLng(i, j)
       s = 0
       For k = 0 To kmax - 1
         s = s + LUrowi(k) * LUcolj(k)
@@ -98,7 +98,7 @@ Friend Sub New_(Value As Matrix)
     End If
   Next
   Call CopyColPtr(ArrPtr(LUcolj()), pvDataOld, 1)
-  Call MArray.ZeroSAPtr(ArrPtr(lu()))
+  Call MPtr.ZeroSAPtr(ArrPtr(lu()))
 End Sub
 ''' <summary>Returns if the matrix is non-singular.</summary>
 'Public ReadOnly Property NonSingular() As Boolean
@@ -235,8 +235,8 @@ Public Function Solve(ByVal Value As Matrix) As Matrix
       Next
     Next
   Next
-  Call MArray.ZeroSAPtr(ArrPtr(lu()))
-  Call MArray.ZeroSAPtr(ArrPtr(xx()))
+  Call MPtr.ZeroSAPtr(ArrPtr(lu()))
+  Call MPtr.ZeroSAPtr(ArrPtr(xx()))
   'Return X
   Set Solve = X
 End Function

@@ -32,9 +32,9 @@ Friend Sub New_(ByVal Value As Matrix)
   Dim A() As Double: Call AssignArray(ArrPtr(A()), Copy.pArray)
   m = Value.Rows
   n = Value.Columns
-  Dim nu As Long: nu = Math.MinL(m, n)
-  'mS = New_Double(Math.MinL(m + 1, n)) '{}
-  ReDim mS(0 To Math.MinL(m + 1, n))
+  Dim nu As Long: nu = MMath.MinLng(m, n)
+  'mS = New_Double(MMath.MinLng(m + 1, n)) '{}
+  ReDim mS(0 To MMath.MinLng(m + 1, n))
   Set mU = MNew.Matrix(m, nu)
   Set mV = MNew.Matrix(n, n)
   Dim u() As Double: Call AssignArray(ArrPtr(u()), mU.pArray)
@@ -44,8 +44,8 @@ Friend Sub New_(ByVal Value As Matrix)
   Dim wantu As Boolean: wantu = True
   Dim wantv As Boolean: wantv = True
   ' Reduce A to bidiagonal form, storing the diagonal elements in s and the super-diagonal elements in e.
-  Dim nct As Long: nct = Math.MinL(m - 1, n)
-  Dim nrt As Long: nrt = Math.MaxL(0, Math.MinL(n - 2, m))
+  Dim nct As Long: nct = MMath.MinLng(m - 1, n)
+  Dim nrt As Long: nrt = MMath.MaxLng(0, MMath.MinLng(n - 2, m))
   Dim i As Long, j As Long, k As Long
   Dim t As Double, f As Double, g As Double
   Dim cs As Double '= mS(j) / t
@@ -55,10 +55,10 @@ Friend Sub New_(ByVal Value As Matrix)
   Dim epm1 As Double '= e(p - 2) / scale
   Dim sk As Double '= mS(k) / scale
   Dim ek As Double '= e(k) / scale
-  Dim B As Double '= ((spm1 + sp) * (spm1 - sp) + epm1 * epm1) / 2
+  Dim b As Double '= ((spm1 + sp) * (spm1 - sp) + epm1 * epm1) / 2
   Dim c As Double '= (sp * epm1) * (sp * epm1)
   Dim shift As Double '= 0
-  For k = 0 To Math.MaxL(nct, nrt) - 1
+  For k = 0 To MMath.MaxLng(nct, nrt) - 1
     If k < nct Then
       ' Compute the transformation for the k-th column and place the k-th diagonal in s[k].
       ' Compute 2-norm of k-th column without under/overflow.
@@ -142,7 +142,7 @@ Friend Sub New_(ByVal Value As Matrix)
     End If
   Next
   ' Set up the final bidiagonal matrix or order p.
-  Dim p As Long: p = Math.MinL(n, m + 1)
+  Dim p As Long: p = MMath.MinLng(n, m + 1)
   If nct < n Then
     mS(nct) = A(nct, nct)
   End If
@@ -212,7 +212,7 @@ Friend Sub New_(ByVal Value As Matrix)
   ' Main iteration loop for the singular values.
   Dim pp As Long: pp = p - 1
   Dim iter As Long: iter = 0
-  Dim eps As Double: eps = Math.Pow(2, -52)
+  Dim eps As Double: eps = MMath.Pow(2, -52)
   Dim kase As Long
   While p > 0
     For k = p - 2 To -1 Step -1
@@ -311,21 +311,21 @@ Friend Sub New_(ByVal Value As Matrix)
       Case 3
         ' Perform one qr step.
         ' Calculate the shift.
-        Dim sscale As Double: sscale = Math.MaxD(Math.MaxD(Math.MaxD(Math.MaxD(VBA.Math.Abs(mS(p - 1)), VBA.Math.Abs(mS(p - 2))), VBA.Math.Abs(e(p - 2))), VBA.Math.Abs(mS(k))), VBA.Math.Abs(e(k)))
+        Dim sscale As Double: sscale = MMath.MaxDbl(MMath.MaxDbl(MMath.MaxDbl(MMath.MaxDbl(VBA.Math.Abs(mS(p - 1)), VBA.Math.Abs(mS(p - 2))), VBA.Math.Abs(e(p - 2))), VBA.Math.Abs(mS(k))), VBA.Math.Abs(e(k)))
         sp = mS(p - 1) / sscale
         spm1 = mS(p - 2) / sscale
         epm1 = e(p - 2) / sscale
         sk = mS(k) / sscale
         ek = e(k) / sscale
-        B = ((spm1 + sp) * (spm1 - sp) + epm1 * epm1) / 2
+        b = ((spm1 + sp) * (spm1 - sp) + epm1 * epm1) / 2
         c = (sp * epm1) * (sp * epm1)
         shift = 0
-        If (B <> 0) Or (c <> 0) Then
-          shift = VBA.Math.Sqr(B * B + c)
-          If B < 0 Then
+        If (b <> 0) Or (c <> 0) Then
+          shift = VBA.Math.Sqr(b * b + c)
+          If b < 0 Then
             shift = -shift
           End If
-          shift = c / (B + shift)
+          shift = c / (b + shift)
         End If
         f = (sk + sp) * (sk - sp) + shift
         g = sk * ek
@@ -407,16 +407,16 @@ Friend Sub New_(ByVal Value As Matrix)
         'Exit Select
     End Select
   Wend 'End While
-  Call MArray.ZeroSAPtr(ArrPtr(A()))
-  Call MArray.ZeroSAPtr(ArrPtr(u()))
-  Call MArray.ZeroSAPtr(ArrPtr(v()))
+  Call MPtr.ZeroSAPtr(ArrPtr(A()))
+  Call MPtr.ZeroSAPtr(ArrPtr(u()))
+  Call MPtr.ZeroSAPtr(ArrPtr(v()))
 End Sub
 ''' <summary>Returns the condition number <c>max(S) / min(S)</c>.</summary>
 'Public ReadOnly Property Condition() As Double
 Public Property Get Condition() As Double
 Dim ss As Double
   'Get
-    ss = mS(Math.MinL(m, n) - 1)
+    ss = mS(MMath.MinLng(m, n) - 1)
     If ss <> 0 Then
       Condition = mS(0) / ss
     End If
@@ -434,8 +434,8 @@ End Property
 'Public ReadOnly Property Rank() As Integer
 Public Property Get Rank() As Long
   'Get
-    Dim eps As Double: eps = Math.Pow(2, -52)
-    Dim tol As Double: tol = Math.MaxL(m, n) * mS(0) * eps
+    Dim eps As Double: eps = MMath.Pow(2, -52)
+    Dim tol As Double: tol = MMath.MaxLng(m, n) * mS(0) * eps
     Dim r As Long ' = 0
     Dim i As Long
     For i = 0 To UBound(mS) '.Length - 1
@@ -454,15 +454,15 @@ Public Property Get Diagonal() As Double()
   'End Get
 End Property
 'Private Shared Function Hypotenuse(ByVal a As Double, ByVal b As Double) As Double
-Private Function Hypotenuse(ByVal A As Double, ByVal B As Double) As Double
+Private Function Hypotenuse(ByVal A As Double, ByVal b As Double) As Double
   Dim r As Double
-  If VBA.Math.Abs(A) > VBA.Math.Abs(B) Then
-    r = B / A
+  If VBA.Math.Abs(A) > VBA.Math.Abs(b) Then
+    r = b / A
     Hypotenuse = VBA.Math.Abs(A) * VBA.Math.Sqr(1 + r * r): Exit Function
   End If
-  If B <> 0 Then
-    r = A / B
-    Hypotenuse = VBA.Math.Abs(B) * VBA.Math.Sqr(1 + r * r): Exit Function
+  If b <> 0 Then
+    r = A / b
+    Hypotenuse = VBA.Math.Abs(b) * VBA.Math.Sqr(1 + r * r): Exit Function
   End If
   Hypotenuse = 0
 End Function

@@ -149,7 +149,7 @@ End Enum
 'Mathematical constants
 'https://de.wikipedia.org/wiki/Mathematische_Konstante
 'https://de.wikipedia.org/wiki/Liste_besonderer_Zahlen
-Public Pi          ' As Decimal
+Public pI          ' As Decimal
 Public Pihalf      ' As Decimal
 Public Pi2         ' As Decimal
 Public Euler       ' As Decimal
@@ -210,11 +210,11 @@ Public Sub Init()
 
 
 'https://oeis.org/A000796
-         Pi = Constant_Parse(1, "3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9, 3, 2, 3, 8, 4, 6, 2, 6, 4, 3, 3, 8, 3, 2, 7, 9, 5, 0, 2, 8, 8, 4, 1, 9, 7, 1, 6, 9, 3, 9, 9, 3, 7, 5, 1, 0, 5, 8, 2, 0, 9, 7, 4, 9, 4, 4, 5, 9, 2, 3, 0, 7, 8, 1, 6, 4, 0, 6, 2, 8, 6, 2, 0, 8, 9, 9, 8, 6, 2, 8, 0, 3, 4, 8, 2, 5, 3, 4, 2, 1, 1, 7, 0, 6, 7, 9, 8, 2, 1, 4")
+         pI = Constant_Parse(1, "3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9, 3, 2, 3, 8, 4, 6, 2, 6, 4, 3, 3, 8, 3, 2, 7, 9, 5, 0, 2, 8, 8, 4, 1, 9, 7, 1, 6, 9, 3, 9, 9, 3, 7, 5, 1, 0, 5, 8, 2, 0, 9, 7, 4, 9, 4, 4, 5, 9, 2, 3, 0, 7, 8, 1, 6, 4, 0, 6, 2, 8, 6, 2, 0, 8, 9, 9, 8, 6, 2, 8, 0, 3, 4, 8, 2, 5, 3, 4, 2, 1, 1, 7, 0, 6, 7, 9, 8, 2, 1, 4")
      
-         Pi = CDec(CDec(4) * CDec(Atn(1)))
+         pI = CDec(CDec(4) * CDec(Atn(1)))
      
-     Pihalf = Pi / CDec(2) 'Constant_Parse(1, "")
+     Pihalf = pI / CDec(2) 'Constant_Parse(1, "")
         Pi2 = Constant_Parse(1, "6, 2, 8, 3, 1, 8, 5, 3, 0, 7, 1, 7, 9, 5, 8, 6, 4, 7, 6, 9, 2, 5, 2, 8, 6, 7, 6, 6, 5, 5, 9, 0, 0, 5, 7, 6, 8, 3, 9, 4, 3, 3, 8, 7, 9, 8, 7, 5, 0, 2, 1, 1, 6, 4, 1, 9, 4, 9, 8, 8, 9, 1, 8, 4, 6, 1, 5, 6, 3, 2, 8, 1, 2, 5, 7, 2, 4, 1, 7, 9, 9, 7, 2, 5, 6, 0, 6, 9, 6, 5, 0, 6, 8, 4, 2, 3, 4, 1, 3")
         
 'https://oeis.org/A001113
@@ -328,17 +328,17 @@ End Sub
 
 Private Sub InitFactorials()
     ReDim m_Factorials(0 To 171)
-    Dim i As Long, F: F = CDec(1)
-    m_Factorials(0) = F
-    m_Factorials(1) = F
+    Dim i As Long, f: f = CDec(1)
+    m_Factorials(0) = f
+    m_Factorials(1) = f
     For i = 2 To 27
-        F = F * CDec(i)
-        m_Factorials(i) = F
+        f = f * CDec(i)
+        m_Factorials(i) = f
     Next
-    F = CDbl(F)
+    f = CDbl(f)
     For i = 28 To 170
-        F = F * CDbl(i)
-        m_Factorials(i) = F
+        f = f * CDbl(i)
+        m_Factorials(i) = f
     Next
     m_Factorials(171) = GetINFE
 End Sub
@@ -352,33 +352,33 @@ Private Sub InitPythagoreanTriples()
                      Array(115, 252, 277), Array(119, 120, 169), Array(120, 209, 241), Array(133, 156, 205), Array(140, 171, 221), Array(160, 231, 281), Array(161, 240, 289))
 End Sub
 
-Public Function Pythagoras(ByVal a As Double, ByVal b As Double) As Double
+Public Function Pythagoras(ByVal A As Double, ByVal b As Double) As Double
     'calculates the length of the longest side of a rectangular triangle
-    Pythagoras = VBA.Math.Sqr(a * a + b * b)
+    Pythagoras = VBA.Math.Sqr(A * A + b * b)
 End Function
 
 Public Function PythagoreanTripleEuclid(ByVal m As Long, ByVal n As Long)
     If m <= 0 Or n <= 0 Or m < n Then Exit Function
-    Dim a As Double: a = m * m - n * n
+    Dim A As Double: A = m * m - n * n
     Dim b As Double: b = 2 * m * n
     Dim c As Double: c = m * m + n * n
-    PythagoreanTripleEuclid = Array(a, b, c)
+    PythagoreanTripleEuclid = Array(A, b, c)
 End Function
 
 Public Function PythagoreanTripleKMN(ByVal m As Long, ByVal n As Long, ByVal k As Long)
     If m <= 0 Or n <= 0 Or k <= 0 Or m < n Then Exit Function
     If IsOdd(m) And IsOdd(n) Then Exit Function
     If Not Prime_IsCoprime(m, n) Then Exit Function
-    Dim a As Double: a = k * (m * m - n * n)
+    Dim A As Double: A = k * (m * m - n * n)
     Dim b As Double: b = k * 2 * m * n
     Dim c As Double: c = k * (m * m + n * n)
-    PythagoreanTripleKMN = Array(a, b, c)
+    PythagoreanTripleKMN = Array(A, b, c)
 End Function
 
-Public Property Get PythagoreanTriple(ByVal Index As Long)
+Public Property Get PythagoreanTriple(ByVal index As Long)
     Dim u As Long: u = UBound(m_PythaX)
-    If Index < 0 Or u < Index Then Exit Property
-    PythagoreanTriple = m_PythaX(Index)
+    If index < 0 Or u < index Then Exit Property
+    PythagoreanTriple = m_PythaX(index)
 End Property
 
 Public Property Get PythagoreanTriples()
@@ -394,24 +394,24 @@ Public Function Fact(ByVal n As Long) As Variant 'As Decimal
     Fact = m_Factorials(n)
 End Function
 
-Public Function ATan2(ByVal y As Double, ByVal x As Double) As Double
-    If x > 0 Then        'egal ob y > 0 oder y < 0    '1. Quadrant und 4. Quadrant
-        ATan2 = VBA.Math.Atn(y / x)
-    ElseIf x < 0 Then
-        If y > 0 Then                '2. Quadrant
-            ATan2 = VBA.Math.Atn(y / x) + Pi
-        ElseIf y < 0 Then            '3. Quadrant
-            ATan2 = VBA.Math.Atn(y / x) - Pi
+Public Function Atan2(ByVal Y As Double, ByVal X As Double) As Double
+    If X > 0 Then        'egal ob y > 0 oder y < 0    '1. Quadrant und 4. Quadrant
+        Atan2 = VBA.Math.Atn(Y / X)
+    ElseIf X < 0 Then
+        If Y > 0 Then                '2. Quadrant
+            Atan2 = VBA.Math.Atn(Y / X) + pI
+        ElseIf Y < 0 Then            '3. Quadrant
+            Atan2 = VBA.Math.Atn(Y / X) - pI
         Else                         'neg x-Achse
-            ATan2 = Pi
+            Atan2 = pI
         End If
     Else
-        If y > 0 Then                'pos y-Achse
-            ATan2 = 0.5 * Pi
-        ElseIf y < 0 Then            'neg y-Achse
-            ATan2 = -0.5 * Pi
+        If Y > 0 Then                'pos y-Achse
+            Atan2 = 0.5 * pI
+        ElseIf Y < 0 Then            'neg y-Achse
+            Atan2 = -0.5 * pI
         Else                         'Nullpunkt
-            ATan2 = 0#
+            Atan2 = 0#
         End If
     End If
 End Function
@@ -439,45 +439,45 @@ End Function
 '    until c=0;
 '    result:=a
 'end;
-Public Function ggT(ByVal x As Long, ByVal y As Long) As Long
+Public Function ggT(ByVal X As Long, ByVal Y As Long) As Long
     'ggT = größter gemeinsamer Teiler
-   Do While x <> y
-      If x > y Then
-         x = x - y
+   Do While X <> Y
+      If X > Y Then
+         X = X - Y
       Else
-         y = y - x
+         Y = Y - X
       End If
    Loop 'Wend
-   ggT = x
+   ggT = X
 End Function
 
-Public Function GCD_Euclid(ByVal x As Long, ByVal y As Long) As Long
+Public Function GCD_Euclid(ByVal X As Long, ByVal Y As Long) As Long
     Dim rl As Long, r As Long
-    If x < y Then r = x: x = y: y = r
+    If X < Y Then r = X: X = Y: Y = r
     Do
         rl = r
-        r = x Mod y
-        x = y
-        y = r
+        r = X Mod Y
+        X = Y
+        Y = r
     Loop Until r = 0
     GCD_Euclid = rl
 End Function
 
-Public Function GreatestCommonDivisor(ByVal x As Long, ByVal y As Long) As Long
-   GreatestCommonDivisor = ggT(x, y)
+Public Function GreatestCommonDivisor(ByVal X As Long, ByVal Y As Long) As Long
+   GreatestCommonDivisor = ggT(X, Y)
 End Function
 
 'function kgV(a,b:integer):integer;
 'Begin
 '  result:=a*b div ggT(a,b);
 'end;
-Public Function kgV(ByVal x As Long, ByVal y As Long) As Long
-    kgV = (x * y) \ ggT(x, y)
+Public Function kgV(ByVal X As Long, ByVal Y As Long) As Long
+    kgV = (X * Y) \ ggT(X, Y)
 End Function
 
-Public Function LeastCommonMultiple(ByVal x As Long, ByVal y As Long) As Long
+Public Function LeastCommonMultiple(ByVal X As Long, ByVal Y As Long) As Long
     'kgV = kleinstes gemeinsames Vielfaches
-    LeastCommonMultiple = kgV(x, y)
+    LeastCommonMultiple = kgV(X, Y)
 End Function
 
 Public Function PFZ(ByVal n As Long) As String
@@ -521,15 +521,15 @@ End Function
 '  End;
 'end;
 
-Public Function IsPowerOfTwo(ByVal x As Long) As Boolean
-    IsPowerOfTwo = (x <> 0) And ((x And (x - 1)) = 0)
+Public Function IsPowerOfTwo(ByVal X As Long) As Boolean
+    IsPowerOfTwo = (X <> 0) And ((X And (X - 1)) = 0)
 End Function
 
 
 'Public Shared Function Pow(ByVal x As Double, ByVal y As Double) As Double
-Public Static Function Pow(ByVal x As Double, ByVal y As Double) As Double 'cDouble
+Public Static Function Pow(ByVal X As Double, ByVal Y As Double) As Double 'cDouble
     'Set Pow = New cDouble
-    Pow = x ^ y
+    Pow = X ^ Y
 End Function
 
 Public Static Function Powr2(ByVal Exponent As Long) As Long
@@ -590,14 +590,14 @@ End Function
 ' y   |  ?     ???     ?
 ' y2  | f12     ?     f22
 '
-Public Function BilIPol(ByVal x1 As Double, ByVal x As Double, ByVal x2 As Double, ByVal y1 As Double, ByVal y As Double, ByVal y2 As Double, ByVal f11 As Double, ByVal f12 As Double, ByVal f21 As Double, ByVal f22 As Double) As Double
+Public Function BilIPol(ByVal x1 As Double, ByVal X As Double, ByVal x2 As Double, ByVal y1 As Double, ByVal Y As Double, ByVal y2 As Double, ByVal f11 As Double, ByVal f12 As Double, ByVal f21 As Double, ByVal f22 As Double) As Double
     'https://de.wikipedia.org/wiki/Bilineare_Filterung
     Dim x2Minx1 As Double: x2Minx1 = x2 - x1
-    Dim x2MinxDivx2Minx1 As Double: x2MinxDivx2Minx1 = (x2 - x) / x2Minx1
-    Dim xMinx1Divx2Minx1 As Double: xMinx1Divx2Minx1 = (x - x1) / x2Minx1
+    Dim x2MinxDivx2Minx1 As Double: x2MinxDivx2Minx1 = (x2 - X) / x2Minx1
+    Dim xMinx1Divx2Minx1 As Double: xMinx1Divx2Minx1 = (X - x1) / x2Minx1
     Dim r1 As Double: r1 = x2MinxDivx2Minx1 * f11 + xMinx1Divx2Minx1 * f21
     Dim R2 As Double: R2 = x2MinxDivx2Minx1 * f12 + xMinx1Divx2Minx1 * f22
-    BilIPol = (y2 - y) / (y2 - y1) * r1 + (y - y1) / (y2 - y1) * R2
+    BilIPol = (y2 - Y) / (y2 - y1) * r1 + (Y - y1) / (y2 - y1) * R2
 End Function
 
 
@@ -782,8 +782,8 @@ Public Function GetRandomPrime() As Long
     GetRandomPrime = Prime(i)
 End Function
 
-Public Property Get Prime(ByVal Index As Long) As Long
-    Prime = Primes(Index)
+Public Property Get Prime(ByVal index As Long) As Long
+    Prime = Primes(index)
 End Property
 
 Public Property Get Prime_IsCoprime(ByVal p2 As Long, ByVal p1 As Long) As Boolean
@@ -1056,16 +1056,16 @@ End Function
 ' ^ ############################## ^ '    Fibonacci functions    ' ^ ############################## ^ '
 
 ' v ############################## v '    additional functions    ' v ############################## v '
-Public Function SinusCardinalis(ByVal x As Double) As Double ' aka sinc
-    If x = 0 Then
+Public Function SinusCardinalis(ByVal X As Double) As Double ' aka sinc
+    If X = 0 Then
         SinusCardinalis = 1
     Else
-        SinusCardinalis = VBA.Math.Sin(x) / x
+        SinusCardinalis = VBA.Math.Sin(X) / X
     End If
 End Function
 
-Public Function BigMul(ByVal a As Long, ByVal b As Long) As Variant
-    BigMul = CDec(a) * CDec(b)
+Public Function BigMul(ByVal A As Long, ByVal b As Long) As Variant
+    BigMul = CDec(A) * CDec(b)
 End Function
 ' ^ ############################## ^ '    additional functions    ' ^ ############################## ^ '
 
@@ -1099,10 +1099,10 @@ Public Function Log10(ByVal d As Double) As Double
 End Function
 
 'Logarithm to a given base
-Public Function LogN(ByVal x As Double, Optional ByVal Base As Double = 10#) As Double
+Public Function LogN(ByVal X As Double, Optional ByVal Base As Double = 10#) As Double
                      'base must not be 1 or 0
     If Base = 1 Or Base = 0 Then Exit Function
-    LogN = VBA.Math.Log(x) / VBA.Math.Log(Base)
+    LogN = VBA.Math.Log(X) / VBA.Math.Log(Base)
 End Function
 
 'Public Shared Function Log(ByVal d As Double) As Double
@@ -1115,13 +1115,13 @@ End Function
 ' ^ ############################## ^ '    Logarithm functions    ' ^ ############################## ^ '
 
 ' v ############################## v '    Rounding functions     ' v ############################## v '
-Public Function Floor(ByVal a As Double) As Double
-    Floor = VBA.Conversion.Int(a)
+Public Function Floor(ByVal A As Double) As Double
+    Floor = VBA.Conversion.Int(A)
 End Function
 
-Public Function Ceiling(ByVal a As Double) As Double
-    Ceiling = VBA.Conversion.Fix(a)
-    If a > 0 Then Ceiling = Ceiling + 1
+Public Function Ceiling(ByVal A As Double) As Double
+    Ceiling = VBA.Conversion.Fix(A)
+    If A > 0 Then Ceiling = Ceiling + 1
     'If a > 0 Then Ceiling = CDbl(Int(a) + 1#) Else Ceiling = CDbl(Fix(a))
     'If a <> 0 Then If Abs(Ceiling / a) <> 1 Then Ceiling = Ceiling + 1
 End Function
@@ -1188,18 +1188,18 @@ End Function
 ' v ############################## v ' IEEE754-INFINITY functions ' v ############################## v '
 ' v ############################## v '      Create functions      ' v ############################## v '
 'either with error handling:
-Public Function GetINFE(Optional ByVal sign As Long = 1) As Double
+Public Function GetINFE(Optional ByVal Sign As Long = 1) As Double
 Try: On Error Resume Next
-    GetINFE = Sgn(sign) / 0
+    GetINFE = Sgn(Sign) / 0
 Catch: On Error GoTo 0
 End Function
 
 ' or without error handling:
-Public Function GetINF(Optional ByVal sign As Long = 1) As Double
+Public Function GetINF(Optional ByVal Sign As Long = 1) As Double
     Dim l(1 To 2) As Long
-    If Sgn(sign) > 0 Then
+    If Sgn(Sign) > 0 Then
         l(2) = &H7FF00000
-    ElseIf Sgn(sign) < 0 Then
+    ElseIf Sgn(Sign) < 0 Then
         l(2) = &HFFF00000
     End If
     Call RtlMoveMemory(GetINF, l(1), 8)
@@ -1361,24 +1361,24 @@ Public Sub CheckBits(ByVal l As Long)
 End Sub
 
 ' entweder mit Fehlerbehandlung:
-Public Function GetINFEs(Optional ByVal sign As Long = 1) As Single
+Public Function GetINFEs(Optional ByVal Sign As Long = 1) As Single
 
     ' Erzeugt die Bitfolge für + oder - Unendlich
     On Error Resume Next
-    GetINFEs = Sgn(sign) / 0
+    GetINFEs = Sgn(Sign) / 0
     On Error GoTo 0
 
 End Function
 
 ' oder  ohne Fehlerbehandlung :
-Public Function GetINFs(Optional ByVal sign As Long = 1) As TSingle
+Public Function GetINFs(Optional ByVal Sign As Long = 1) As TSingle
 
     ' Erzeugt die Bitfolge für + oder - Unendlich
     Dim tl As TLong
     
-    If Sgn(sign) > 0 Then 'positiv
+    If Sgn(Sign) > 0 Then 'positiv
         tl.Value = LngPosInf
-    ElseIf Sgn(sign) < 0 Then 'negativ
+    ElseIf Sgn(Sign) < 0 Then 'negativ
         tl.Value = LngNegInf
     End If
     LSet GetINFs = tl
@@ -1438,7 +1438,7 @@ Private Sub SubstituteCode(StoreHere() As Byte, CodeString As String, ByVal Addr
     ReDim StoreHere(Len(CodeString) \ 2 - 1)
     
     For i = 0 To Len(CodeString) \ 2 - 1
-        StoreHere(i) = val("&H" & Mid$(CodeString, i * 2 + 1, 2))
+        StoreHere(i) = Val("&H" & Mid$(CodeString, i * 2 + 1, 2))
     Next
     
     VirtualProtect ByVal AddressOfFunctionToReplace, 21, PAGE_EXECUTE_READWRITE, OldProtection
@@ -1578,52 +1578,52 @@ End Function
 ' v ############################## v '      Trigonometric functions      ' v ############################## v '
 
 Public Function DegToRad(ByVal angleInDegrees As Double) As Double
-    DegToRad = angleInDegrees * MMath.Pi / 180#
+    DegToRad = angleInDegrees * MMath.pI / 180#
 End Function
 Public Function RadToDeg(ByVal angleInRadians As Double) As Double
-    RadToDeg = angleInRadians * 180# / MMath.Pi
+    RadToDeg = angleInRadians * 180# / MMath.pI
 End Function
 
 
-Public Static Function Sin(ByVal a As Double) As Double      'aka Sinus
-    Sin = VBA.Math.Sin(a)
+Public Static Function Sin(ByVal A As Double) As Double      'aka Sinus
+    Sin = VBA.Math.Sin(A)
 End Function
-Public Static Function Cos(ByVal a As Double) As Double      'aka Cosinus
-    Cos = VBA.Math.Cos(a)
+Public Static Function Cos(ByVal A As Double) As Double      'aka Cosinus
+    Cos = VBA.Math.Cos(A)
 End Function
-Public Static Function Tan(ByVal a As Double) As Double      'aka Tangens
-    Tan = VBA.Math.Tan(a)
-End Function
-
-Public Static Function Csc(ByVal a As Double) As Double      'aka Cosecans
-    Csc = 1 / VBA.Math.Sin(a)
-End Function
-Public Static Function Sec(ByVal a As Double) As Double      'aka Secans
-    Sec = 1 / VBA.Math.Cos(a)
-End Function
-Public Static Function Cot(ByVal a As Double) As Double      'aka Cotangens
-    Cot = 1 / VBA.Math.Tan(a)
+Public Static Function Tan(ByVal A As Double) As Double      'aka Tangens
+    Tan = VBA.Math.Tan(A)
 End Function
 
+Public Static Function Csc(ByVal A As Double) As Double      'aka Cosecans
+    Csc = 1 / VBA.Math.Sin(A)
+End Function
+Public Static Function Sec(ByVal A As Double) As Double      'aka Secans
+    Sec = 1 / VBA.Math.Cos(A)
+End Function
+Public Static Function Cot(ByVal A As Double) As Double      'aka Cotangens
+    Cot = 1 / VBA.Math.Tan(A)
+End Function
 
-Public Static Function ASin(ByVal d As Double) As Double     'aka ArcusSinus
-    ASin = Atn(d / (Sqr(1 - d ^ 2)))
+
+Public Static Function Asin(ByVal d As Double) As Double     'aka ArcusSinus
+    Asin = Atn(d / (Sqr(1 - d ^ 2)))
 End Function
-Public Static Function ACos(ByVal d As Double) As Double     'aka ArcusCosinus
-    ACos = (3.14159265358979 / 2) - Atn(d / (Sqr(1 - d ^ 2)))
+Public Static Function Acos(ByVal d As Double) As Double     'aka ArcusCosinus
+    Acos = (3.14159265358979 / 2) - Atn(d / (Sqr(1 - d ^ 2)))
 End Function
-Public Static Function ATan(ByVal d As Double) As Double     'aka ArcusTangens
-    ATan = VBA.Math.Atn(d)
+Public Static Function Atan(ByVal d As Double) As Double     'aka ArcusTangens
+    Atan = VBA.Math.Atn(d)
 End Function
 
-Public Static Function ACsc(ByVal y As Double) As Double     'aka ArcusCosecans
-    ACsc = ASin(1 / y)
+Public Static Function ACsc(ByVal Y As Double) As Double     'aka ArcusCosecans
+    ACsc = Asin(1 / Y)
 End Function
-Public Static Function ASec(ByVal x As Double) As Double     'aka ArcusSecans
-    ASec = ACos(1 / x)
+Public Static Function ASec(ByVal X As Double) As Double     'aka ArcusSecans
+    ASec = Acos(1 / X)
 End Function
 Public Static Function ACot(ByVal t As Double) As Double   'aka ArcusCotangens
-    ACot = Pi * 0.5 - VBA.Math.Atn(t)
+    ACot = pI * 0.5 - VBA.Math.Atn(t)
 End Function
 
 
@@ -1637,34 +1637,34 @@ Public Static Function Tanh(ByVal Value As Double) As Double 'aka TangensHyperbo
     Tanh = (VBA.Math.Exp(Value) - VBA.Math.Exp(-Value)) / (VBA.Math.Exp(Value) + VBA.Math.Exp(-Value))
 End Function
 
-Public Static Function CscH(ByVal y As Double) As Double     'aka CosecansHyperbolicus
-    CscH = 2 / (VBA.Math.Exp(y) - VBA.Math.Exp(-y))
+Public Static Function CscH(ByVal Y As Double) As Double     'aka CosecansHyperbolicus
+    CscH = 2 / (VBA.Math.Exp(Y) - VBA.Math.Exp(-Y))
 End Function
-Public Static Function SecH(ByVal x As Double) As Double     'aka SecansHyperbolicus
-    SecH = 2 / (Exp(x) + Exp(-x))
+Public Static Function SecH(ByVal X As Double) As Double     'aka SecansHyperbolicus
+    SecH = 2 / (Exp(X) + Exp(-X))
 End Function
 Public Static Function CotH(ByVal t As Double) As Double     'aka CotangensHyperbolicus
     CotH = (VBA.Math.Exp(t) + VBA.Math.Exp(-t)) / (VBA.Math.Exp(t) - VBA.Math.Exp(-t))
 End Function
 
-Public Static Function ArSinH(ByVal y As Double) As Double   'aka AreaSinusHyperbolicus
-    ArSinH = VBA.Math.Log(y + Sqr(y * y + 1))
+Public Static Function ArSinH(ByVal Y As Double) As Double   'aka AreaSinusHyperbolicus
+    ArSinH = VBA.Math.Log(Y + Sqr(Y * Y + 1))
 End Function
-Public Static Function ArCosH(ByVal x As Double) As Double   'aka AreaCosinusHyperbolicus
-    ArCosH = VBA.Math.Log(x + Sqr(x * x - 1))
+Public Static Function ArCosH(ByVal X As Double) As Double   'aka AreaCosinusHyperbolicus
+    ArCosH = VBA.Math.Log(X + Sqr(X * X - 1))
 End Function
 Public Static Function ArTanH(ByVal t As Double) As Double   'aka AreaTangensHyperbolicus
     ArTanH = VBA.Math.Log((1 + t) / (1 - t)) / 2
 End Function
 
-Public Static Function ArCscH(ByVal x As Double) As Double   'aka AreaCosecansHyperbolicus
-    ArCscH = VBA.Math.Log((Sgn(x) * Sqr(x * x + 1) + 1) / x)
+Public Static Function ArCscH(ByVal X As Double) As Double   'aka AreaCosecansHyperbolicus
+    ArCscH = VBA.Math.Log((Sgn(X) * Sqr(X * X + 1) + 1) / X)
 End Function
-Public Static Function ArSecH(ByVal x As Double) As Double   'aka AreaSecansHyperbolicus
-    ArSecH = VBA.Math.Log((Sqr(-x * x + 1) + 1) / x)
+Public Static Function ArSecH(ByVal X As Double) As Double   'aka AreaSecansHyperbolicus
+    ArSecH = VBA.Math.Log((Sqr(-X * X + 1) + 1) / X)
 End Function
-Public Static Function ArCotH(ByVal x As Double) As Double   'aka AreaCotangensHyperbolicus
-    ArCotH = VBA.Math.Log((x + 1) / (x - 1)) / 2
+Public Static Function ArCotH(ByVal X As Double) As Double   'aka AreaCotangensHyperbolicus
+    ArCotH = VBA.Math.Log((X + 1) / (X - 1)) / 2
 End Function
 
 
@@ -1703,7 +1703,7 @@ End Function
 
 'Public Shared Function DivRem(ByVal a As Integer, ByVal b As Integer, ByRef result As Integer) As Integer
 'Public Shared Function DivRem(ByVal a As Long, ByVal b As Long, ByRef result As Long) As Long
-Public Static Function DivRem(ByVal a As Long, ByVal b As Long, ByRef Result As Long) As Long 'cInteger 'Long
+Public Static Function DivRem(ByVal A As Long, ByVal b As Long, ByRef result As Long) As Long 'cInteger 'Long
     'Set DivRem = New cInteger
 End Function
 
@@ -1731,8 +1731,8 @@ End Function
 'Public Shared Function Sign(ByVal value As Short) As Integer
 'Public Shared Function Sign(ByVal value As Single) As Integer
 'Public Shared Function Sign(ByVal value As System.SByte) As Integer
-Public Static Function sign(ByVal varValue As Variant) As Variant
-    sign = Sgn(varValue)
+Public Static Function Sign(ByVal varValue As Variant) As Variant
+    Sign = Sgn(varValue)
 End Function
 
 
@@ -1741,7 +1741,46 @@ Public Static Function Sqrt(ByVal d As Double) As Double
     Sqrt = VBA.Math.Sqr(d)
 End Function
 
-' ^ ############################## ^ '      Trigonometric functions      ' ^ ############################## ^ '
+' ^ ' ############################## ' ^ '      Trigonometric functions      ' ^ ' ############################## ' ^ '
+
+
+' v ' ############################## ' v '      Random Functions      ' v ' ############################## ' v '
+Public Function RndInt8() As Integer
+    Randomize Timer
+    RndInt8 = CInt(Rnd * 255 - 128)
+End Function
+
+Public Function RndUInt8() As Byte
+    Randomize Timer
+    RndUInt8 = CByte(Rnd * 255)
+End Function
+
+Public Function RndInt16() As Integer
+    Randomize Timer
+    RndInt16 = CInt(Rnd * 65536 - 32768)
+End Function
+
+Public Function RndUInt16() As Long
+    Randomize Timer
+    RndUInt16 = CLng(Rnd * 65536)
+End Function
+
+Public Function RndInt32() As Long
+    Randomize Timer
+    RndInt32 = CLng(Rnd * 4294967296# - 2147483648#)
+End Function
+
+Public Function RndUInt32() 'As Decimal
+    Randomize Timer
+    RndUInt32 = CDec(Rnd * 4294967296#)
+End Function
+
+Public Function RndInt64() 'As Decimal
+    Randomize Timer
+    RndInt64 = CDec(CDec(Rnd) * CDec("18446744073709551614")) - CDec("9223372036854775808")
+End Function
+' ^ ############################## ^ '    Random Functions   ' ^ ############################## ^ '
+
 
 '#######  for Bit Shifting ##########
 ' v ############################## v '    Bit Shifting functions    ' v ############################## v '
@@ -1766,7 +1805,7 @@ End Sub
 
 
 ' v ############################## v '     solving quadratic & cubic formula     ' v ############################## v '
-Public Function Quadratic(ByVal a As Double, ByVal b As Double, ByVal c As Double, ByRef x1_out As Double, ByRef x2_out As Double) As Boolean
+Public Function Quadratic(ByVal A As Double, ByVal b As Double, ByVal c As Double, ByRef x1_out As Double, ByRef x2_out As Double) As Boolean
 Try: On Error GoTo Catch
     
     'maybe the midnight-formula:
@@ -1775,25 +1814,25 @@ Try: On Error GoTo Catch
     'x2_out = (-b - w) / (2 * a)
     
     'or maybe the pq-formula
-    Dim p    As Double:   p = b / a
-    Dim q    As Double:   q = c / a
+    Dim p    As Double:   p = b / A
+    Dim q    As Double:   q = c / A
     Dim p_2  As Double: p_2 = p / 2
     Dim p2_4 As Double: p2_4 = p_2 * p_2
-    Dim W As Double: W = VBA.Sqr(p2_4 - q)
+    Dim w As Double: w = VBA.Sqr(p2_4 - q)
     
-    x1_out = -p_2 + W
-    x2_out = -p_2 - W
+    x1_out = -p_2 + w
+    x2_out = -p_2 - w
     
     Quadratic = True
     Exit Function
 Catch:
 End Function
 
-Public Function Quadratic_ToStr(ByVal a As Double, ByVal b As Double, ByVal c As Double) As String
-    Quadratic_ToStr = a & "x²" & GetOp(b) & "x" & GetOp(c) & " = 0"
+Public Function Quadratic_ToStr(ByVal A As Double, ByVal b As Double, ByVal c As Double) As String
+    Quadratic_ToStr = A & "x²" & GetOp(b) & "x" & GetOp(c) & " = 0"
 End Function
-Public Function Cubic_ToStr(ByVal a As Double, ByVal b As Double, ByVal c As Double, ByVal d As Double) As String
-    Cubic_ToStr = a & "x³" & GetOp(b) & "x²" & GetOp(c) & "x" & GetOp(d) & " = 0"
+Public Function Cubic_ToStr(ByVal A As Double, ByVal b As Double, ByVal c As Double, ByVal d As Double) As String
+    Cubic_ToStr = A & "x³" & GetOp(b) & "x²" & GetOp(c) & "x" & GetOp(d) & " = 0"
 End Function
 Private Function GetOp(ByVal v As Double) As String
     Select Case v
@@ -1807,16 +1846,16 @@ End Function
 'https://www.youtube.com/watch?v=xhjNRQxqJTM '&t=116s
 'https://www.youtube.com/watch?v=q14F6fZf5kc '&t=1658s
 'https://www.youtube.com/watch?v=N-KXStupwsc '&t=4s
-Public Function Cubic(ByVal a As Double, ByVal b As Double, ByVal c As Double, ByVal d As Double, ByRef x1_out As Double, ByRef x2_out As Double, ByRef i2_out As Double, ByRef x3_out As Double, ByRef i3_out As Double) As Boolean
+Public Function Cubic(ByVal A As Double, ByVal b As Double, ByVal c As Double, ByVal d As Double, ByRef x1_out As Double, ByRef x2_out As Double, ByRef i2_out As Double, ByRef x3_out As Double, ByRef i3_out As Double) As Boolean
 Try: On Error GoTo Catch
     'Scipione del Ferro (1465-1526), Nicolo Tartaglia (1500-1557), Gerolamo Cardano (1501-1576)
     'Rafael Bombelli (1526-1572)
-    If a = 0 Then
+    If A = 0 Then
         Cubic = Quadratic(b, c, d, x1_out, x2_out)
         Exit Function
     End If
-    Dim a2 As Double: a2 = a * a
-    Dim a3 As Double: a3 = a * a2
+    Dim a2 As Double: a2 = A * A
+    Dim a3 As Double: a3 = A * a2
     Dim b2 As Double: b2 = b * b
     Dim b3 As Double: b3 = b * b2
     'Dim bc As Double: bc = b * c
@@ -1825,11 +1864,11 @@ Try: On Error GoTo Catch
     Dim cb_3a2  As Double:  cb_3a2 = c * b / (3 * a2)
     Dim b2_3a2  As Double:  b2_3a2 = b2 / (3 * a2)
     'Dim b2_9a2  As Double:  b2_9a2 = b2 / (9 * a2)
-    Dim d_a  As Double: d_a = d / a
+    Dim d_a  As Double: d_a = d / A
     'Dim d_2a As Double: d_2a = d / (2 * a)
-    Dim c_a  As Double: c_a = c / a
+    Dim c_a  As Double: c_a = c / A
     'Dim c_3a As Double: c_3a = c / (3 * a)
-    Dim b_3a As Double: b_3a = b / (3 * a)
+    Dim b_3a As Double: b_3a = b / (3 * A)
     
     'Dim w As Double: w = VBA.Sqr((-b3_27a3 + bc_6a2 - d_2a) ^ 2 + (-b2_9a2 + c_3a) ^ 3)
 
@@ -1861,12 +1900,12 @@ Try: On Error GoTo Catch
     End Select
     
     'Dim b_3a As Double: b_3a = b / (3 * a)
-    Dim W As Double
-    W = VBA.Math.Sqr(q_2 ^ 2 + p_3 ^ 3) '^ (1 / 2)
+    Dim w As Double
+    w = VBA.Math.Sqr(q_2 ^ 2 + p_3 ^ 3) '^ (1 / 2)
     
     'x1_out = -b_3a + (-q_2 + W) ^ (1 / 3) + (-q_2 - W) ^ (1 / 3)
     
-    x1_out = -b_3a + CubeRoot(-q_2 + W) + CubeRoot(-q_2 - W) '^ (1 / 3)    '^ (1 / 3)
+    x1_out = -b_3a + CubeRoot(-q_2 + w) + CubeRoot(-q_2 - w) '^ (1 / 3)    '^ (1 / 3)
     
     Cubic = True
     Exit Function
@@ -1895,13 +1934,13 @@ Public Function CubeRoot(ByVal d As Double) As Double
     Dim a3 As Double
     Dim t As TDouble: t.Value = d
     Dim p As TLong2:   LSet p = t: p.Value1 = p.Value1 \ 3 + 715094163
-    Dim a As Double:   LSet t = p: a = t.Value
-    a3 = a * a * a
-    a = a * (a3 + d + d) / (a3 + a3 + d)
-    a3 = a * a * a
-    a = a * (a3 + d + d) / (a3 + a3 + d)
-    a3 = a * a * a
-    CubeRoot = a * (a3 + d + d) / (a3 + a3 + d)
+    Dim A As Double:   LSet t = p: A = t.Value
+    a3 = A * A * A
+    A = A * (a3 + d + d) / (a3 + a3 + d)
+    a3 = A * A * A
+    A = A * (a3 + d + d) / (a3 + a3 + d)
+    a3 = A * A * A
+    CubeRoot = A * (a3 + d + d) / (a3 + a3 + d)
     
 End Function
 
@@ -1980,13 +2019,13 @@ End Function
 
 Public Function PascalTriangle_ToStr(p() As Variant) As String
     Dim nrows As Long: nrows = UBound(p)
-    ReDim sa(1 To nrows) As String
-    sa(1) = "1"
-    sa(2) = "1 1"
+    ReDim SA(1 To nrows) As String
+    SA(1) = "1"
+    SA(2) = "1 1"
     '': s = "1" & vbCrLf & "1  1" & vbCrLf
     Dim i As Long, j As Long
     If nrows < 3 Then
-        PascalTriangle_ToStr = Join(sa, vbCrLf)
+        PascalTriangle_ToStr = Join(SA, vbCrLf)
         Exit Function
     End If
     Dim s As String
@@ -1995,9 +2034,9 @@ Public Function PascalTriangle_ToStr(p() As Variant) As String
         For j = 1 To i
             s = s & CStr(p(i)(j)) & IIf(j < nrows, " ", "")
         Next
-        sa(i) = s
+        SA(i) = s
     Next
-    PascalTriangle_ToStr = Join(sa, vbCrLf)
+    PascalTriangle_ToStr = Join(SA, vbCrLf)
 End Function
 '
 '                        1
@@ -2105,7 +2144,7 @@ End Function
 Public Function Complex_ToComplexP(c As Complex) As ComplexP
     With Complex_ToComplexP
         .r = VBA.Math.Sqr(Abs(c.Re * c.Re + c.Im * c.Im))
-        .phi = ATan2(c.Im, c.Re)
+        .phi = Atan2(c.Im, c.Re)
         'oder:
         '.phi = Sgn(c.Im) * Arccos(c.Re / .r)
     End With
@@ -2263,9 +2302,9 @@ Public Function CalcPi() 'As Variant 'As Decimal
     For n = 1 To 11 '40
         sum = sum + -Fact(CDec(2) * CDec(n) - CDec(2)) / (CDec(2) ^ (CDec(4) * CDec(n) - CDec(2)) * Fact(CDec(n) - CDec(1)) ^ CDec(2) * (CDec(2) * CDec(n) - CDec(3)) * (CDec(2) * CDec(n) + CDec(1)))
     Next
-    Dim Pi 'As Double
-    Pi = CDec(3) * sqr3 / CDec(4) + CDec(24) * CDec(sum)
-    CalcPi = Pi
+    Dim pI 'As Double
+    pI = CDec(3) * sqr3 / CDec(4) + CDec(24) * CDec(sum)
+    CalcPi = pI
 End Function
 ' ^ ############################## ^ '   calculation of Pi   ' ^ ############################## ^ '
 
@@ -2321,13 +2360,13 @@ Public Function ZetaT(ByVal s As Double, Optional ByVal t As Long = 100) As Doub
     ' Sonderfall s = 1 (Polstelle / Unendlich)
     If s = 1 Then ZetaT = posINF: Exit Function
     Dim n As Long, k As Long
-    Dim sign As Double, innerSum As Double, outerSum As Double
+    Dim Sign As Double, innerSum As Double, outerSum As Double
     For n = 0 To t - 1
         innerSum = 0
         ' Innere Summe: k von 0 bis n
         For k = 0 To n
-            If k Mod 2 = 0 Then sign = 1 Else sign = -1
-            innerSum = innerSum + sign * Binom(n, k) * ((k + 1) ^ -s)
+            If k Mod 2 = 0 Then Sign = 1 Else Sign = -1
+            innerSum = innerSum + Sign * Binom(n, k) * ((k + 1) ^ -s)
         Next
         outerSum = outerSum + (1 / (2 ^ (n + 1))) * innerSum
     Next
@@ -2339,7 +2378,7 @@ Public Function ZetaC(s As Complex, Optional ByVal t As Long = 100) As Complex
     ' Sonderfall s = 1 (Polstelle / Unendlich)
     If Complex_IsReal(s, 1) Then ZetaC.Re = posINF: Exit Function
     Dim n As Long, k As Long
-    Dim sign As Double, bi As Double, factorN As Double
+    Dim Sign As Double, bi As Double, factorN As Double
     Dim innerSum As Complex, outerSum As Complex, termK As Complex
     For n = 0 To t - 1
         innerSum.Im = 0

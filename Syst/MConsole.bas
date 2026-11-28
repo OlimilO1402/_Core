@@ -175,5 +175,5 @@ Public Function ConsoleColorToStr(c As ConsoleColor) As String
     Case ConsoleColor.ConsoleColor_Yellow:      s = "Yellow"      'Die Farbe Gelb.
     Case ConsoleColor.ConsoleColor_White:       s = "White"       'Die Farbe Weiﬂ.
     End Select
-    ConsoleColor_ToStr = s
+    ConsoleColorToStr = s
 End Function
