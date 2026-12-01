@@ -169,6 +169,11 @@ Public Property Get Files() As List 'Of PathFileName
     Set Files = m_Files
 End Property
 
+Friend Property Get PathFileName(ByVal Index As Long) As PathFileName
+    If Index < 0 Or m_Files.Count - 1 < Index Then Exit Property
+    Dim pfn As PathFileName: Set pfn = m_Files.Item(Index)
+    Set PathFileName = MNew.PathFileName(Me.ToStr, pfn.Value)
+End Property
 Public Function Populate() As Boolean
     'New_ and Populate has to be in different functions because they work at different times!
     If m_Dirs.Count = 0 And m_Files.Count = 0 Then
@@ -195,7 +200,7 @@ Try: On Error GoTo Catch
     End If
     Dim dirs As List: Set dirs = MNew.List(vbObject) ', TypeName(Me))     Of PFNDirectory
     Dim fils As List: Set fils = MNew.List(vbObject) ', TypeName(m_Root)) Of PathFileName
-    Dim F As PathFileName
+    Dim f As PathFileName
     Dim d As PFNDirectory
     
     Do
@@ -210,8 +215,8 @@ Try: On Error GoTo Catch
             'nf = nf + 1
             s = wfd.cFileName
             s = MString.Trim0(s)
-            Set F = MNew.PathFileName(MString.Trim0(wfd.cFileName))
-            fils.Add F
+            Set f = MNew.PathFileName(MString.Trim0(wfd.cFileName))
+            fils.Add f
         End If
     Loop While FindNextFileW(hnd, wfd) <> 0
     'Debug.Print nd

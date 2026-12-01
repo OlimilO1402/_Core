@@ -229,12 +229,12 @@ End Type
     Public Declare Function lstrlenW Lib "kernel32" (ByVal lpString As LongPtr) As Long
     Public Declare Function lstrcpyW Lib "kernel32" (ByVal lpStrDst As LongPtr, ByVal lpStrSrc As LongPtr) As Long
     
-    Public Declare Function SafeArrayCreate Lib "oleaut32" (ByVal vt As Integer, ByVal cDims As Long, ByRef rgsabound As SafeArrayBound) As Long
-    Public Declare Function SafeArrayCreateEx Lib "oleaut32" (ByVal vt As Integer, ByVal cDims As Long, ByRef rgsabound As SafeArrayBound, ByRef pvExtra As Any) As Long
-    Public Declare Function SafeArrayCreateVector Lib "oleaut32" (ByVal vt As Integer, ByVal lLBound As Long, ByVal cElements As Long) As Long
-    Public Declare Function SafeArrayCreateVectorEx Lib "oleaut32" (ByVal vt As Integer, ByVal lLBound As Long, ByVal cElements As Long, ByRef pvExtra As Any) As Long
-    Public Declare Function SafeArrayGetDim Lib "oleaut32" (ByRef pSA As SafeArray) As Long
-    Public Declare Function SafeArrayGetElemsize Lib "oleaut32" (ByRef pSA As SafeArray) As Long
+    Public Declare Function SafeArrayCreate Lib "Oleaut32" (ByVal vt As Integer, ByVal cDims As Long, ByRef rgsabound As SafeArrayBound) As Long
+    Public Declare Function SafeArrayCreateEx Lib "Oleaut32" (ByVal vt As Integer, ByVal cDims As Long, ByRef rgsabound As SafeArrayBound, ByRef pvExtra As Any) As Long
+    Public Declare Function SafeArrayCreateVector Lib "Oleaut32" (ByVal vt As Integer, ByVal lLBound As Long, ByVal cElements As Long) As Long
+    Public Declare Function SafeArrayCreateVectorEx Lib "Oleaut32" (ByVal vt As Integer, ByVal lLBound As Long, ByVal cElements As Long, ByRef pvExtra As Any) As Long
+    Public Declare Function SafeArrayGetDim Lib "Oleaut32" (ByRef pSA As SafeArray) As Long
+    Public Declare Function SafeArrayGetElemsize Lib "Oleaut32" (ByRef pSA As SafeArray) As Long
     
     
 #End If
@@ -350,11 +350,11 @@ Public Function BinarySearch(ByVal pVarPtrArr As LongPtr, ByVal aPtrValue As Lon
 ' als alle Elemente von array ist.
 'Ok wir durchsuchen den Speicherbereich
 Try: On Error GoTo Catch
-    Dim SA      As SafeArray: SA = GetArrayDescriptor(pVarPtrArr)
-    Dim nBCount As Long: nBCount = SA.cbElements
-    Dim pE1     As LongPtr:  pE1 = SA.pvData
+    Dim sa      As SafeArray: sa = GetArrayDescriptor(pVarPtrArr)
+    Dim nBCount As Long: nBCount = sa.cbElements
+    Dim pE1     As LongPtr:  pE1 = sa.pvData
     Dim aPtr    As LongPtr
-    For BinarySearch = 0 To SA.cElements
+    For BinarySearch = 0 To sa.cElements
         aPtr = UnsignedAdd(pE1, BinarySearch * nBCount)
         If IsEqualMemory(aPtr, aPtrValue, nBCount) Then Exit Function
     Next
@@ -366,6 +366,9 @@ Catch:
   'BinarySearch = 0
 End Function
 
+Public Function IsEqualMemory(ByVal p1 As LongPtr, ByVal p2 As LongPtr, ByVal BytLen As Long) As Boolean
+    IsEqualMemory = RtlCompareMemory(ByVal p1, ByVal p2, BytLen) = BytLen
+End Function
 
 'Public Shared Sub Copy(ByVal sourceArray As System.Array, ByVal destinationArray As System.Array, ByVal length As Integer)
 'Public Shared Sub Copy(ByVal sourceArray As System.Array, ByVal destinationArray As System.Array, ByVal length As Long)
@@ -407,15 +410,15 @@ Public Function GetArrayDescriptor(ByVal pArr As LongPtr) As SafeArray
     End If
 End Function
 
-Private Function UnsignedAdd(start As LongPtr, Incr As LongPtr) As LongPtr
+Private Function UnsignedAdd(Start As LongPtr, Incr As LongPtr) As LongPtr
 ' This function is useful when doing pointer arithmetic,
 ' but note it only works for positive values of Incr
-    If start And &H80000000 Then 'Start < 0
-        UnsignedAdd = start + Incr
-    ElseIf (start Or &H80000000) < -Incr Then
-        UnsignedAdd = start + Incr
+    If Start And &H80000000 Then 'Start < 0
+        UnsignedAdd = Start + Incr
+    ElseIf (Start Or &H80000000) < -Incr Then
+        UnsignedAdd = Start + Incr
     Else
-        UnsignedAdd = (start + &H80000000) + (Incr + &H80000000)
+        UnsignedAdd = (Start + &H80000000) + (Incr + &H80000000)
     End If
 End Function
 
@@ -477,7 +480,7 @@ End Function
 
 'Public Shared Sub Reverse(ByVal array As System.Array)
 'Public Shared Sub Reverse(ByVal array As System.Array, ByVal index As Integer, ByVal length As Integer)
-Public Sub Reverse(ByVal pArr As LongPtr, Optional index As Long = 0, Optional ByVal Length As Integer = -1)
+Public Sub Reverse(ByVal pArr As LongPtr, Optional Index As Long = 0, Optional ByVal Length As Integer = -1)
 'Zusammenfassung:
 ' Kehrt die Reihenfolge der Elemente im gesamten eindimensionalen System.Array um.
 ' Kehrt die Reihenfolge der Elemente in einem Abschnitt des eindimensionalen System.Array um.
@@ -486,16 +489,16 @@ Public Sub Reverse(ByVal pArr As LongPtr, Optional index As Long = 0, Optional B
 ' index:  Der Startindex des umzukehrenden Abschnitts.
 ' length: Die Anzahl der Elemente im umzukehrenden Abschnitt.
 Try: On Error GoTo Catch
-    Dim SA        As SafeArray:      SA = GetArrayDescriptor(pArr)
-    Dim pI0       As LongPtr:       pI0 = SA.pvData
-    Dim bytPerElm As Long:    bytPerElm = SA.cbElements
-    ReDim TempBA(0 To SA.cbElements - 1) As Byte
+    Dim sa        As SafeArray:      sa = GetArrayDescriptor(pArr)
+    Dim pI0       As LongPtr:       pI0 = sa.pvData
+    Dim bytPerElm As Long:    bytPerElm = sa.cbElements
+    ReDim TempBA(0 To sa.cbElements - 1) As Byte
     Dim pTempBAE1 As LongPtr: pTempBAE1 = VarPtr(TempBA(0))
     Dim i As Long 'i: Schleifenzähler
-    If Length < 0 Then Length = SA.cElements
+    If Length < 0 Then Length = sa.cElements
     Dim pI  As LongPtr 'der Pointer von Element i
     Dim pLI As LongPtr 'der Pointer von Element length-i
-    For i = index To (Length - 1) \ 2
+    For i = Index To (Length - 1) \ 2
         pI = UnsignedAdd(pI0, i * bytPerElm)                 'Den Pointer von Element i ermitteln
         pLI = UnsignedAdd(pI0, (Length - 1 - i) * bytPerElm) 'Den Pointer von Element length-i ermitteln
         RtlMoveMemory ByVal pTempBAE1, ByVal pI, bytPerElm   'das Element i in den TempBA-Speicher kopieren
@@ -509,7 +512,7 @@ End Sub
 
 
 'Public Shared Sub Clear(ByVal array As System.Array, ByVal index As Integer, ByVal length As Integer)
-Public Sub Clear(pVarPtrArr As Long, index As Long, Length As Long)
+Public Sub Clear(pVarPtrArr As Long, Index As Long, Length As Long)
 'Zusammenfassung:
 ' Legt einen Bereich von Elementen des Array je nach Elementtyp auf
 ' 0, false oder null fest.
@@ -519,10 +522,10 @@ Public Sub Clear(pVarPtrArr As Long, index As Long, Length As Long)
 ' index:  Der Startindex für den Bereich der zu löschenden Elemente.
 ' length: Die Anzahl der zu löschenden Elemente.
 Try: On Error GoTo Catch
-    Dim SA As SafeArray:      SA = GetArrayDescriptor(pVarPtrArr)
+    Dim sa As SafeArray:      sa = GetArrayDescriptor(pVarPtrArr)
     'die Anzahl der zu löschenden Bytes ermitteln
-    Dim nBCount As Long: nBCount = Length * SA.cbElements
-    Dim pToM As LongPtr:    pToM = UnsignedAdd(SA.pvData, index * SA.cbElements)
+    Dim nBCount As Long: nBCount = Length * sa.cbElements
+    Dim pToM As LongPtr:    pToM = UnsignedAdd(sa.pvData, Index * sa.cbElements)
     Call RtlZeroMemory(ByVal pToM, nBCount)
     Exit Sub
 Catch:
@@ -714,7 +717,7 @@ Public Sub Col_ChangeKey(Col As Collection, OldIndexKey, NewKey As String)
 End Sub
 
 Public Sub Col_SwapItems(Col As Collection, ByVal i1 As Long, ByVal i2 As Long)
-    Dim c As Long: c = Col.count
+    Dim c As Long: c = Col.Count
     If c = 0 Then Exit Sub
     If i2 < i1 Then: Dim i_tmp As Long: i_tmp = i1: i1 = i2: i2 = i_tmp
     If i1 <= 0 Or c <= i1 Then Exit Sub
@@ -728,7 +731,7 @@ End Sub
 
 Public Sub Col_SwapItemsKey(Col As Collection, ByVal i1 As Long, ByVal Key1 As String, _
                                                ByVal i2 As Long, ByVal Key2 As String)
-    Dim c As Long: c = Col.count
+    Dim c As Long: c = Col.Count
     If c = 0 Then Exit Sub
     If i2 < i1 Then: Dim i_tmp As Long: i_tmp = i1: i1 = i2: i2 = i_tmp
     If i1 <= 0 Or c <= i1 Then Exit Sub
@@ -741,13 +744,13 @@ Public Sub Col_SwapItemsKey(Col As Collection, ByVal i1 As Long, ByVal Key1 As S
 End Sub
 
 Public Sub Col_MoveUp(Col As Collection, ByVal i As Long)
-    Dim c As Long: c = Col.count
+    Dim c As Long: c = Col.Count
     If i <= 1 Or c < i Then Exit Sub
     Col_SwapItems Col, i, i - 1
 End Sub
 
 Public Sub Col_MoveUpKey(Col As Collection, ByVal i As Long)
-    Dim c As Long: c = Col.count
+    Dim c As Long: c = Col.Count
     If i <= 1 Or c < i Then Exit Sub
     Dim i1 As Long: i1 = i
     Dim i2 As Long: i2 = i - 1
@@ -759,13 +762,13 @@ Public Sub Col_MoveUpKey(Col As Collection, ByVal i As Long)
 End Sub
 
 Public Sub Col_MoveDown(Col As Collection, ByVal i As Long)
-    Dim c As Long: c = Col.count
+    Dim c As Long: c = Col.Count
     If i < 1 Or c <= i Then Exit Sub
     Col_SwapItems Col, i, i + 1
 End Sub
 
 Public Sub Col_MoveDownKey(Col As Collection, ByVal i As Long)
-    Dim c As Long: c = Col.count
+    Dim c As Long: c = Col.Count
     If i < 1 Or c <= i Then Exit Sub
     Dim i1 As Long: i1 = i
     Dim i2 As Long: i2 = i + 1
@@ -786,7 +789,7 @@ End Sub
 
 Public Sub Col_ToListCtrl(Col As Collection, ComboBoxOrListBox, Optional ByVal addEmptyLineFirst As Boolean = False, Optional ByVal doPtrToItemData As Boolean = False)
     If Col Is Nothing Then Exit Sub
-    Dim i As Long, c As Long: c = Col.count: If c = 0 Then Exit Sub
+    Dim i As Long, c As Long: c = Col.Count: If c = 0 Then Exit Sub
     Dim vt As VbVarType: vt = VarType(Col.Item(1))
     Dim v, obj As Object
     With ComboBoxOrListBox
@@ -819,7 +822,7 @@ End Property
 
 Public Sub Col_Sort(Col As Collection)
     Set m_Col = Col
-    Dim c As Long: c = m_Col.count
+    Dim c As Long: c = m_Col.Count
     If c = 0 Then: Set m_Col = Nothing: Exit Sub
     Dim vt As VbVarType: vt = VarType(m_Col.Item(1))
     Select Case vt
@@ -879,7 +882,7 @@ End Function
 
 Private Sub Col_SwapVar(ByVal i1 As Long, ByVal i2 As Long)
     If i1 = i2 Then Exit Sub
-    Dim c As Long: c = m_Col.count
+    Dim c As Long: c = m_Col.Count
     If i2 < i1 Then: Dim i_tmp As Long: i_tmp = i1: i1 = i2: i2 = i_tmp
     Dim Var1: Var1 = m_Col.Item(i1)
     Dim Var2: Var2 = m_Col.Item(i2)
@@ -923,7 +926,7 @@ End Function
 
 Private Sub Col_SwapStr(ByVal i1 As Long, ByVal i2 As Long)
     If i1 = i2 Then Exit Sub
-    Dim c As Long: c = m_Col.count
+    Dim c As Long: c = m_Col.Count
     If i2 < i1 Then: Dim i_tmp As Long: i_tmp = i1: i1 = i2: i2 = i_tmp
     Dim Str1 As String: Str1 = m_Col.Item(i1)
     Dim Str2 As String: Str2 = m_Col.Item(i2)
@@ -966,7 +969,7 @@ End Function
 
 Private Sub Col_SwapObj(ByVal i1 As Long, ByVal i2 As Long)
     If i1 = i2 Then Exit Sub
-    Dim c As Long: c = m_Col.count
+    Dim c As Long: c = m_Col.Count
     If i2 < i1 Then: Dim i_tmp As Long: i_tmp = i1: i1 = i2: i2 = i_tmp
     Dim Obj1 As Object: Set Obj1 = m_Col.Item(i1)
     Dim Obj2 As Object: Set Obj2 = m_Col.Item(i2)
@@ -1127,14 +1130,14 @@ Public Function VTablePtr(ByVal obj As Object) As LongPtr
     RtlMoveMemory VTablePtr, ByVal ObjPtr(obj), SizeOf_LongPtr
 End Function
 
-Public Property Get ObjectAddressOf(ByVal obj As Object, ByVal index As Long) As LongPtr
+Public Property Get ObjectAddressOf(ByVal obj As Object, ByVal Index As Long) As LongPtr
     Dim pVTable As LongPtr: pVTable = VTablePtr(obj) 'first DeRef
-    RtlMoveMemory ObjectAddressOf, ByVal pVTable + (7 + index) * SizeOf_LongPtr, SizeOf_LongPtr
+    RtlMoveMemory ObjectAddressOf, ByVal pVTable + (7 + Index) * SizeOf_LongPtr, SizeOf_LongPtr
 End Property
 
-Public Property Let ObjectAddressOf(ByVal obj As Object, ByVal index As Long, ByVal Value As LongPtr)
+Public Property Let ObjectAddressOf(ByVal obj As Object, ByVal Index As Long, ByVal Value As LongPtr)
     Dim pVTable As LongPtr: pVTable = VTablePtr(obj) 'first DeRef
-    RtlMoveMemory ByVal pVTable + (7 + index) * SizeOf_LongPtr, Value, SizeOf_LongPtr
+    RtlMoveMemory ByVal pVTable + (7 + Index) * SizeOf_LongPtr, Value, SizeOf_LongPtr
 End Property
 
 Public Function IsIUnknown(vObj) As Boolean
@@ -1394,7 +1397,7 @@ End Sub
 
 Public Sub RotateUDTArray(this As TByteSwapper, _
                           ByVal pData As Long, _
-                          ByVal count As Long, _
+                          ByVal Count As Long, _
                           ByRef udtDescription() As Integer)
     ' Rotiert die Elemente eines Array vom Typ eines beliebigen UD-Types
     ' this:  der ByteSwapper
@@ -1416,7 +1419,7 @@ Public Sub RotateUDTArray(this As TByteSwapper, _
     Next
     With this
         .pB.pvData = pData
-        For i = 0 To count - 1
+        For i = 0 To Count - 1
             For j = 0 To CountUDTElements - 1
                 ValLength = udtDescription(j)
                 .pB.cElements = Abs(ValLength)
