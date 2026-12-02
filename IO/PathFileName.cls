@@ -58,7 +58,7 @@ Option Explicit
     'Private Enum LongPtr
     '    [_]
     'End Enum
-    Private Declare Function ShellExecuteW Lib "Shell32" ( _
+    Private Declare Function ShellExecuteW Lib "shell32" ( _
         ByVal hwnd As LongPtr, _
         ByVal lpOperation As LongPtr, _
         ByVal lpFile As LongPtr, _
@@ -365,16 +365,16 @@ Public Property Get PathCount() As Long
     PathCount = c
     'PathCount = UBound(Split(Me.PathOnly), "\")
 End Property
-Public Property Get PathI(ByVal Index As Long) As String
+Public Property Get PathI(ByVal index As Long) As String
     Dim p() As String: p = Split(Me.PathOnly, "\")
-    If Index <= UBound(p) Then
-        PathI = p(Index)
+    If index <= UBound(p) Then
+        PathI = p(index)
     End If
 End Property
-Public Property Let PathI(ByVal Index As Long, RHS As String)
+Public Property Let PathI(ByVal index As Long, RHS As String)
     Dim p() As String: p = Split(Me.PathOnly, "\")
-    If Index <= UBound(p) Then
-        p(Index) = RHS
+    If index <= UBound(p) Then
+        p(index) = RHS
     End If
     Me.PathOnly = Join$(p, "\")
 End Property
@@ -737,6 +737,21 @@ Public Function CheckExtensions(ParamArray Exts()) As String
     Else
         
     End If
+End Function
+
+Public Function TryCheckExtensions(ExtensionsToCheck() As String, index_out As Long) As Boolean
+    Dim e As String: e = LCase(Me.Extension)
+    If Left(e, 1) = "." Then e = Mid(e, 2)
+    Dim i As Long, se As String
+    For i = LBound(ExtensionsToCheck) To UBound(ExtensionsToCheck)
+        se = LCase(Trim(ExtensionsToCheck(i)))
+        If Left(se, 1) = "." Then se = Mid(se, 2)
+        If e = se Then
+            index_out = i
+            TryCheckExtensions = True
+            Exit Function
+        End If
+    Next
 End Function
 
 Public Function ChangeExt(newExtension As String) As PathFileName
