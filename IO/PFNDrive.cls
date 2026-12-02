@@ -124,6 +124,10 @@ Private Property Get PFNDirectory_Count() As Long
     PFNDirectory_Count = m_Base.Count
 End Property
 
+Private Function PFNDirectory_Filter(ByVal SemicolonSepExts As String, Optional ByVal AllSubDirs As Boolean = False) As List
+    Set PFNDirectory_Filter = m_Base.Filter(SemicolonSepExts, AllSubDirs)
+End Function
+
 Private Property Get PFNDirectory_Root() As PFNDirectory
     Set PFNDirectory_Root = Nothing 'a drive has no root
 End Property

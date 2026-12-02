@@ -150,6 +150,8 @@ Public Property Get Folder() As String
         End If
         Release_ pIShellItem
     End If
+    Dim c As String: c = Right(strRet, 1)
+    If c <> "\" Then strRet = strRet & "\"
     Folder = strRet
 End Property
 
@@ -203,10 +205,10 @@ Private Function Ptr2String(ByVal lpStrPointer As LongPtr) As String
     If lpStrPointer = 0 Then Exit Function
     lLen = lstrlenW(lpStrPointer) * 2& '- 1&
     If lLen > 0& Then
-        ReDim bBuffer(lLen)
+        ReDim bBuffer(lLen) As Byte
         RtlMoveMemory bBuffer(0), ByVal lpStrPointer, lLen
         CoTaskMemFree lpStrPointer
-        Ptr2String = bBuffer
+        Ptr2String = Trim(bBuffer)
     End If
 End Function
 

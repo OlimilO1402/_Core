@@ -58,7 +58,7 @@ Option Explicit
     'Private Enum LongPtr
     '    [_]
     'End Enum
-    Private Declare Function ShellExecuteW Lib "shell32" ( _
+    Private Declare Function ShellExecuteW Lib "Shell32" ( _
         ByVal hwnd As LongPtr, _
         ByVal lpOperation As LongPtr, _
         ByVal lpFile As LongPtr, _
@@ -721,18 +721,22 @@ Catch:
     ErrHandler "PathDelete", sDelDir
 End Function
 
-Public Function CheckExtensions(ParamArray exts()) As String
+Public Function CheckExtensions(ParamArray Exts()) As String
     'checks whether the file extension is contained in the array exts()
     'überprüft ob die extension in dem angegebenen Array exts() enthalten ist
     Dim e As String: e = Me.Extension
     Dim i As Integer
-    For i = 0 To UBound(exts)
-        'wenn mindestens eine zutrifft dann OK, es wird die Extension zurückgegeben, andernfalls ""
-        If e = exts(i) Then
-            CheckExtensions = e
-            Exit Function
-        End If
-    Next
+    If IsArray(Exts) Then
+        For i = 0 To UBound(Exts)
+            'wenn mindestens eine zutrifft dann OK, es wird die Extension zurückgegeben, andernfalls ""
+            If e = Exts(i) Then
+                CheckExtensions = e
+                Exit Function
+            End If
+        Next
+    Else
+        
+    End If
 End Function
 
 Public Function ChangeExt(newExtension As String) As PathFileName
@@ -756,8 +760,8 @@ Public Function Exists() As Boolean
     'checks whether file or path exists, works on both(!)
     'Überprüft ob die Datei oder der Pfad existiert
     On Error Resume Next
-    Dim F As String: F = Me.FileName
-    If Len(F) Then
+    Dim f As String: f = Me.FileName
+    If Len(f) Then
     'If Me.IsFile Then
         Exists = Not CBool(GetAttr(m_PFN) And (vbDirectory Or vbVolume))
     Else
@@ -1611,14 +1615,14 @@ End Sub
 Private Function Get_FileNameOnly(PFN_in As String) As String
     'gibt den Dateinamen ohne Drive, ohne Path und ohne Extension zurück
 'Try: On Error GoTo Catch
-    Dim F As String: F = Get_FileName(PFN_in)
+    Dim f As String: f = Get_FileName(PFN_in)
     Dim e As String: e = Get_Extension(PFN_in)
-    If Len(F) Then
+    If Len(f) Then
         If Len(e) Then
-            F = Left(F, Len(F) - Len(e))
+            f = Left(f, Len(f) - Len(e))
         End If
     End If
-    Get_FileNameOnly = F
+    Get_FileNameOnly = f
 'Catch:
 '    If Err Then MessError Me, "FileNameOnly"
 End Function
@@ -1707,20 +1711,20 @@ Private Function GetValidPath(ByVal aPath As String) As String
 End Function
 Private Function IsValidFileName(aFileName As String) As Boolean
     Dim i As Long
-    Dim x As String: x = "\/:*?""<>|"
+    Dim X As String: X = "\/:*?""<>|"
     If Len(aFileName) Then
-        For i = 1 To Len(x)
-            IsValidFileName = (InStr(1, aFileName, Mid$(x, i, 1)) <> 0)
+        For i = 1 To Len(X)
+            IsValidFileName = (InStr(1, aFileName, Mid$(X, i, 1)) <> 0)
             If Not IsValidFileName Then Exit Function
         Next
     End If
 End Function
 Private Function GetValidFileName(aFileName As String) As String
     Dim i As Long
-    Dim c As String, x As String: x = "\/:" & C_InvalidChars '*?""<>|"
+    Dim c As String, X As String: X = "\/:" & C_InvalidChars '*?""<>|"
     If Len(aFileName) Then
         'GetValidFileName = aFileName
-        GetValidFileName = RemoveChars(aFileName, x)
+        GetValidFileName = RemoveChars(aFileName, X)
         'For i = 1 To Len(x)
         '    c = Mid$(x, i, 1)
         '    GetValidFileName = Replace$(GetValidFileName, c, vbNullString)
@@ -1774,22 +1778,22 @@ Try: On Error GoTo Catch
     If p <> 0 Then aStrPath = Left$(aStrPath, p - 1)
     'und alle Zeichen entfernen die nicht hinein dürfen
     Dim i As Long
-    Dim c As String, x As String: x = C_InvalidChars '"*?""<>|"
+    Dim c As String, X As String: X = C_InvalidChars '"*?""<>|"
     Select Case C_DirSepChar
-    Case 92: x = x & "/"
-    Case 47: x = x & "\"
+    Case 92: X = X & "/"
+    Case 47: X = X & "\"
     End Select
-    aStrPath = RemoveChars(aStrPath, x)
+    aStrPath = RemoveChars(aStrPath, X)
     aStrPath = RecursiveReplaceSL(aStrPath, "\\", "\", 2) 'muss bei 2 starten, weil am Anfang ein doppelter "\\" vorkommen darf
 '    'und alle doppelten Backslashes entfernen,
 '    'die nicht am Anfang sind, denn ansonsten ist es ein Serverlaufwerk
     'braucht man das wirklich? nein vielleicht gibt es da Fehler irgendwo
     c = Chr$(C_DirSepChar)
-    x = c & c
+    X = c & c
     Dim posDblBackSlash As Long
-    posDblBackSlash = InStr(1, aStrPath, x)
+    posDblBackSlash = InStr(1, aStrPath, X)
     If posDblBackSlash > 1 Then
-        aStrPath = Replace(aStrPath, x, c)
+        aStrPath = Replace(aStrPath, X, c)
     End If
     'und doppelpunkte ":" entfernen ausser in der Laufwerksangabe
     Dim sd As String: sd = Get_Drive(aStrPath)

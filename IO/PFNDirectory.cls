@@ -169,18 +169,52 @@ Public Property Get Files() As List 'Of PathFileName
     Set Files = m_Files
 End Property
 
+Public Function Filter(ByVal SemicolonSepExts As String, Optional ByVal AllSubDirs As Boolean = False) As List 'Of PathFileName
+    'Dim Exts() As String: Exts = Split(SemicolonSepExts, ";")
+    Dim Exts() As String: Exts = Split(SemicolonSepExts, ";")
+    Dim Ext As String
+    Dim i As Long
+    For i = 0 To UBound(Exts)
+        Ext = Trim(Exts(i))
+        If Len(Ext) Then
+            If Left(Ext, 1) = "*" Then Ext = Mid(Ext, 2)
+            If Left(Ext, 1) <> "." Then Ext = "." & Ext
+            Exts(i) = Ext
+        End If
+    Next
+    Set Filter = MNew.List(vbObject)
+    Dim pfn As PathFileName
+    Dim extout As String
+    For i = 0 To m_Files.Count - 1
+        Set pfn = m_Files.Item(i)
+        extout = pfn.CheckExtensions(Exts())
+        If Len(extout) Then
+            Filter.Add pfn
+        End If
+    Next
+    If AllSubDirs Then
+        SemicolonSepExts = Join(Exts, ";")
+        Dim lf As List, subdir As PFNDirectory
+        For i = 0 To m_Dirs.Count - 1
+            Set subdir = m_Dirs.Item(i)
+            Set lf = subdir.Filter(SemicolonSepExts, AllSubDirs)
+            If Not lf Is Nothing Then
+                If lf.Count Then
+                    Filter.AddRange lf
+                End If
+            End If
+        Next
+    End If
+End Function
 Friend Property Get PathFileName(ByVal Index As Long) As PathFileName
     If Index < 0 Or m_Files.Count - 1 < Index Then Exit Property
     Dim pfn As PathFileName: Set pfn = m_Files.Item(Index)
     Set PathFileName = MNew.PathFileName(Me.ToStr, pfn.Value)
 End Property
+
 Public Function Populate() As Boolean
     'New_ and Populate has to be in different functions because they work at different times!
-    If m_Dirs.Count = 0 And m_Files.Count = 0 Then
-        Populate = Update
-    Else
-        Populate = True
-    End If
+    If m_Dirs.Count = 0 And m_Files.Count = 0 Then Populate = Update Else Populate = True
 End Function
 
 Friend Function Update() As Boolean
