@@ -178,18 +178,19 @@ Public Function Filter(ByVal SemicolonSepExts As String, Optional ByVal AllSubDi
         Ext = Trim(Exts(i))
         If Len(Ext) Then
             If Left(Ext, 1) = "*" Then Ext = Mid(Ext, 2)
-            If Left(Ext, 1) <> "." Then Ext = "." & Ext
+            'If Left(Ext, 1) <> "." Then Ext = "." & Ext
             Exts(i) = Ext
         End If
     Next
     Set Filter = MNew.List(vbObject)
     Dim pfn As PathFileName
-    Dim extout As String
+    Dim iextout As Long 'String
     For i = 0 To m_Files.Count - 1
         Set pfn = m_Files.Item(i)
-        extout = pfn.CheckExtensions(Exts())
-        If Len(extout) Then
+        If pfn.TryCheckExtensions(Exts(), iextout) Then
+            'If Len(extout) Then
             Filter.Add pfn
+            'End If
         End If
     Next
     If AllSubDirs Then
@@ -206,9 +207,9 @@ Public Function Filter(ByVal SemicolonSepExts As String, Optional ByVal AllSubDi
         Next
     End If
 End Function
-Friend Property Get PathFileName(ByVal Index As Long) As PathFileName
-    If Index < 0 Or m_Files.Count - 1 < Index Then Exit Property
-    Dim pfn As PathFileName: Set pfn = m_Files.Item(Index)
+Friend Property Get PathFileName(ByVal index As Long) As PathFileName
+    If index < 0 Or m_Files.Count - 1 < index Then Exit Property
+    Dim pfn As PathFileName: Set pfn = m_Files.Item(index)
     Set PathFileName = MNew.PathFileName(Me.ToStr, pfn.Value)
 End Property
 

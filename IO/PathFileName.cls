@@ -746,6 +746,7 @@ Public Function TryCheckExtensions(ExtensionsToCheck() As String, index_out As L
     For i = LBound(ExtensionsToCheck) To UBound(ExtensionsToCheck)
         se = LCase(Trim(ExtensionsToCheck(i)))
         If Left(se, 1) = "." Then se = Mid(se, 2)
+        If Left(se, 2) = "*." Then se = Mid(se, 3)
         If e = se Then
             index_out = i
             TryCheckExtensions = True
