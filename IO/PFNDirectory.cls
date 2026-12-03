@@ -170,6 +170,7 @@ Public Property Get Files() As List 'Of PathFileName
 End Property
 
 Public Function Filter(ByVal SemicolonSepExts As String, Optional ByVal AllSubDirs As Boolean = False) As List 'Of PathFileName
+    Me.Populate
     'Dim Exts() As String: Exts = Split(SemicolonSepExts, ";")
     Dim Exts() As String: Exts = Split(SemicolonSepExts, ";")
     Dim Ext As String
@@ -188,6 +189,7 @@ Public Function Filter(ByVal SemicolonSepExts As String, Optional ByVal AllSubDi
     For i = 0 To m_Files.Count - 1
         Set pfn = m_Files.Item(i)
         If pfn.TryCheckExtensions(Exts(), iextout) Then
+            Set pfn = Me.PathFileName(i)
             'If Len(extout) Then
             Filter.Add pfn
             'End If
@@ -195,13 +197,16 @@ Public Function Filter(ByVal SemicolonSepExts As String, Optional ByVal AllSubDi
     Next
     If AllSubDirs Then
         SemicolonSepExts = Join(Exts, ";")
-        Dim lf As List, subdir As PFNDirectory
+        Dim lf As List, subdir As PFNDirectory, sdnm As String
         For i = 0 To m_Dirs.Count - 1
             Set subdir = m_Dirs.Item(i)
-            Set lf = subdir.Filter(SemicolonSepExts, AllSubDirs)
-            If Not lf Is Nothing Then
-                If lf.Count Then
-                    Filter.AddRange lf
+            sdnm = subdir.Name
+            If Not (sdnm = "." Or sdnm = "..") Then
+                Set lf = subdir.Filter(SemicolonSepExts, AllSubDirs)
+                If Not lf Is Nothing Then
+                    If lf.Count Then
+                        Filter.AddRange lf
+                    End If
                 End If
             End If
         Next
