@@ -266,7 +266,7 @@ Try: On Error GoTo Catch
     Update = True
     GoTo Finally
 Catch:
-    ErrHandler "Update", s, hnd
+    ErrHandler "Update", s, hnd, False
 Finally:
     FindClose hnd
 End Function
