@@ -19,12 +19,12 @@ Private Type SafeArrayBound
 End Type
 
 Private Type SafeArray2D
-  cDims        As Integer
-  fFeatures    As Integer
-  cbElements   As Long
-  cLocks       As Long
-  pvData       As Long
-  Bounds(0 To 1) As SafeArrayBound
+    cDims        As Integer
+    fFeatures    As Integer
+    cbElements   As Long
+    cLocks       As Long
+    pvData       As Long
+    Bounds(0 To 1) As SafeArrayBound
 End Type
 
 
@@ -235,8 +235,7 @@ End Type
     Public Declare Function SafeArrayCreateVectorEx Lib "Oleaut32" (ByVal vt As Integer, ByVal lLBound As Long, ByVal cElements As Long, ByRef pvExtra As Any) As Long
     Public Declare Function SafeArrayGetDim Lib "Oleaut32" (ByRef pSA As SafeArray) As Long
     Public Declare Function SafeArrayGetElemsize Lib "Oleaut32" (ByRef pSA As SafeArray) As Long
-    
-    
+       
 #End If
 ' ^ ' ############################## ' ^ '    All Copy Memory Functions    ' ^ ' ############################## ' ^ '
 
@@ -290,8 +289,6 @@ End Type
     
 #End If
 Private m_Col As Collection
-
-
 
 
 ' v ############################## v '    Array-Ptr Functions   ' v ############################## v '
@@ -648,7 +645,7 @@ Public Function Col_Contains(Col As Collection, Key As String) As Boolean
     On Error Resume Next
     '"Extras->Optionen->Allgemein->Unterbrechen bei Fehlern->Bei nicht verarbeiteten Fehlern"
     If IsEmpty(Col(Key)) Then: 'DoNothing
-    Col_Contains = (Err.number = 0)
+    Col_Contains = (Err.Number = 0)
     On Error GoTo 0
 End Function
 
@@ -1097,7 +1094,7 @@ Public Sub PtrToStructure(ByVal pSrc As LongPtr, ByVal pDstStruct As LongPtr, By
     RtlMoveMemory ByVal pDstStruct, ByVal pSrc, LenBStruct
 End Sub
 
-Private Function PtrToString(ByVal pStr As LongPtr, Optional ByVal sLen As Long) As String
+Public Function PtrToString(ByVal pStr As LongPtr, Optional ByVal sLen As Long) As String
     If (pStr = 0) Then
         MsgBox "Marshal.PtrToString: pStr=Nullpointer"
         Exit Function

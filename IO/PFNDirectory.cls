@@ -66,11 +66,11 @@ Private Type WIN32_FIND_DATAW
     dwReserved0      As Long
     dwReserved1      As Long
     'cFileName        As String * MAX_PATH 'Byte '
-    cFileName(MAX_PATH) As Byte '
-    'cAlternateFileName(14) As Integer
-    'dwFileType As Long        '; // Obsolete. Do not use.
-    'dwCreatorType  As Long    '; // Obsolete. Do not use
-    'wFinderFlags  As Integer  ' WORD     ; // Obsolete. Do not use
+    cFileName(0 To MAX_PATH - 1) As Integer 'Byte '
+    cAlternateFileName(0 To 13) As Integer
+    dwFileType       As Long        '; // Obsolete. Do not use.
+    dwCreatorType    As Long    '; // Obsolete. Do not use
+    wFinderFlags     As Integer  ' WORD     ; // Obsolete. Do not use
 End Type
 '} WIN32_FIND_DATAW, *PWIN32_FIND_DATAW, *LPWIN32_FIND_DATAW;
 
@@ -100,6 +100,7 @@ Private m_Root  As PFNDirectory
 Private m_Name  As String
 Private m_Dirs  As List 'Of PFNDirectory 'is it possible to have 2 directorys of the same name in one directory? no? so a name is unique and m_Dirs  could be hashed?
 Private m_Files As List 'Of PathFileName 'is it possible to have 2 files      of the same name in one directory? no? so a name is unique and m_Files could be hashed?
+'Files in m_Files do not include path they have only FileName and Extension
 '
 
 Private Sub Class_Initialize()
@@ -168,54 +169,57 @@ End Property
 Public Property Get Files() As List 'Of PathFileName
     Set Files = m_Files
 End Property
+Friend Property Set Files(ByVal ListOfPathFileName As List)
+    Set m_Files = ListOfPathFileName
+End Property
 
-Public Function Filter(ByVal SemicolonSepExts As String, Optional ByVal AllSubDirs As Boolean = False) As List 'Of PathFileName
+Public Function Filter(ByVal PipeSepExts As String, Optional ByVal AllSubDirs As Boolean = False) As List 'Of PathFileName
     Me.Populate
-    'Dim Exts() As String: Exts = Split(SemicolonSepExts, ";")
-    Dim Exts() As String: Exts = Split(SemicolonSepExts, ";")
+    Dim Exts() As String: Exts = Split(PipeSepExts, "|")
     Dim Ext As String
     Dim i As Long
     For i = 0 To UBound(Exts)
         Ext = Trim(Exts(i))
         If Len(Ext) Then
-            If Left(Ext, 1) = "*" Then Ext = Mid(Ext, 2)
-            'If Left(Ext, 1) <> "." Then Ext = "." & Ext
-            Exts(i) = Ext
+            If Left(Ext, 1) = "*" Then
+                Ext = Mid(Ext, 2)
+                Exts(i) = Ext
+            End If
         End If
     Next
     Set Filter = MNew.List(vbObject)
     Dim pfn As PathFileName
-    Dim iextout As Long 'String
+    Dim iextout As Long
     For i = 0 To m_Files.Count - 1
         Set pfn = m_Files.Item(i)
         If pfn.TryCheckExtensions(Exts(), iextout) Then
             Set pfn = Me.PathFileName(i)
-            'If Len(extout) Then
             Filter.Add pfn
-            'End If
         End If
     Next
-    If AllSubDirs Then
-        SemicolonSepExts = Join(Exts, ";")
-        Dim lf As List, subdir As PFNDirectory, sdnm As String
-        For i = 0 To m_Dirs.Count - 1
-            Set subdir = m_Dirs.Item(i)
-            sdnm = subdir.Name
-            If Not (sdnm = "." Or sdnm = "..") Then
-                Set lf = subdir.Filter(SemicolonSepExts, AllSubDirs)
-                If Not lf Is Nothing Then
-                    If lf.Count Then
-                        Filter.AddRange lf
-                    End If
+    If Not AllSubDirs Then Exit Function
+    'PipeSepExts = Join(Exts, "|")
+    Dim lf As List, subdir As PFNDirectory, sdnm As String
+    For i = 0 To m_Dirs.Count - 1
+        Set subdir = m_Dirs.Item(i)
+        sdnm = subdir.Name
+        If Not (sdnm = "." Or sdnm = "..") Then
+            Set lf = subdir.Filter(PipeSepExts, AllSubDirs)
+            If Not lf Is Nothing Then
+                If lf.Count Then
+                    Filter.AddRange lf
                 End If
             End If
-        Next
-    End If
+        End If
+    Next
 End Function
-Friend Property Get PathFileName(ByVal index As Long) As PathFileName
-    If index < 0 Or m_Files.Count - 1 < index Then Exit Property
-    Dim pfn As PathFileName: Set pfn = m_Files.Item(index)
-    Set PathFileName = MNew.PathFileName(Me.ToStr, pfn.Value)
+
+Public Property Get PathFileName(ByVal Index As Long) As PathFileName
+    If Index < 0 Or m_Files.Count - 1 < Index Then Exit Property
+    Set PathFileName = m_Files.Item(Index)
+    If Not PathFileName.PathExists Then
+        Set PathFileName = MNew.PathFileName(Me.ToStr, PathFileName.FileName, , True)
+    End If
 End Property
 
 Public Function Populate() As Boolean
@@ -244,18 +248,21 @@ Try: On Error GoTo Catch
     Dim d As PFNDirectory
     
     Do
+        s = MString.PtrToString(VarPtr(wfd.cFileName(0)))
+        s = MString.Trim0(s)
         If (wfd.dwFileAttributes And FILE_ATTRIBUTE_DIRECTORY) = FILE_ATTRIBUTE_DIRECTORY Then
             'nd = nd + 1
-            s = wfd.cFileName
-            s = MString.Trim0(s)
+            
+            's = wfd.cFileName
+            
             Set d = MNew.PFNDirectory(Me, s) 'MNew.PathFileName(s))
             'If s = "." Then d.Root.Value = "."
             dirs.Add d
         Else
             'nf = nf + 1
-            s = wfd.cFileName
-            s = MString.Trim0(s)
-            Set f = MNew.PathFileName(MString.Trim0(wfd.cFileName))
+            's = wfd.cFileName
+            's = MString.Trim0(s)
+            Set f = MNew.PathFileName(s) 'MString.Trim0(wfd.cFileName))
             fils.Add f
         End If
     Loop While FindNextFileW(hnd, wfd) <> 0
@@ -317,4 +324,3 @@ Private Function ErrHandler(ByVal FuncName As String, _
     End If
 
 End Function
-

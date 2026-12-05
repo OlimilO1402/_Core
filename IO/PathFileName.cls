@@ -58,7 +58,7 @@ Option Explicit
     'Private Enum LongPtr
     '    [_]
     'End Enum
-    Private Declare Function ShellExecuteW Lib "shell32" ( _
+    Private Declare Function ShellExecuteW Lib "Shell32" ( _
         ByVal hwnd As LongPtr, _
         ByVal lpOperation As LongPtr, _
         ByVal lpFile As LongPtr, _
@@ -161,8 +161,11 @@ End Sub
 'Friend Sub New_(aPath As String, Optional FMode As EFileMode = FileMode_Random, Optional FAccess As FileAccess = FileAccess_ReadWrite, Optional FShare As FileShare = FileShare_None)
 Friend Sub New_(ByVal aPathOrPFN As String, _
        Optional ByVal aFileName As String, _
-       Optional ByVal aExt As String)
-        
+       Optional ByVal aExt As String, _
+       Optional bValid As Boolean = False)
+    m_IsValid = bValid
+    m_PFN = aPathOrPFN
+    If m_IsValid Then Exit Sub
     If Len(aFileName) = 0 And Len(aExt) = 0 Then
         m_PFN = RemoveQuotes(Trim(aPathOrPFN))  'RemoveQuotes(aPathFileName)
         m_IsValid = MakeValid(m_PFN)
@@ -180,11 +183,12 @@ Friend Sub New_(ByVal aPathOrPFN As String, _
                         GetValidFileName(Get_FileName(aFileName)) & _
                         GetValidExt(aExt)
             Else
-                'nur aPath und ext
-                'aPath beinhaltet auch den Dateinamen
-                'blöd und was wenn nich?
-                'dann müßte man noch überprüfen ob der Pfad so überhaupt existiert
-                'Naja, da gibts halt einfach nix anderes, wenn der Pfad falsch ist,
+                'only aPath und aExt
+                'so aPath also contains the FileName
+                'oh wait and what if not?
+                'then we had to check whether the path does exist or not
+                'ok if the path does not exist (or is wrong), the whole thing is wrong we can not fix this
+                'maybe user just wants to rename it
                 m_PFN = MakeValid(RemoveQuotes(aPathOrPFN)) & GetValidExt(aExt)
             End If
         End If
@@ -201,13 +205,15 @@ End Function
 'internal ctor
 Private Function New_PathFileName(ByVal aPathOrPFN As String, _
                          Optional ByVal aFileName As String, _
-                         Optional ByVal aExt As String) As PathFileName
+                         Optional ByVal aExt As String, _
+                         Optional bValid As Boolean = False) As PathFileName
     Set New_PathFileName = New PathFileName: New_PathFileName.New_ aPathOrPFN, aFileName, aExt
 End Function
 ''Copy to MNew:
 'Public Function PathFileName(ByVal aPathOrPFN As String, _
 '                     Optional ByVal aFileName As String, _
-'                     Optional ByVal aExt As String) As PathFileName
+'                     Optional ByVal aExt As String, _
+'                     Optional bValid As Boolean = False) As PathFileName
 '    Set PathFileName = new PathFileName: PathFileName.New_ aPathFileName, aFileName, aExt
 'End Function
 

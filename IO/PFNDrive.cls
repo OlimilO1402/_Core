@@ -128,6 +128,10 @@ Private Function PFNDirectory_Filter(ByVal SemicolonSepExts As String, Optional 
     Set PFNDirectory_Filter = m_Base.Filter(SemicolonSepExts, AllSubDirs)
 End Function
 
+Private Property Get PFNDirectory_PathFileName(ByVal Index As Long) As PathFileName
+    'Set PFNDirectory_PathFileName = m_Base.PathFileName(Index)
+End Property
+
 Private Property Get PFNDirectory_Root() As PFNDirectory
     Set PFNDirectory_Root = Nothing 'a drive has no root
 End Property

@@ -4,6 +4,17 @@ Option Explicit
 'MPtr.bas in ..\Ptr_Pointers\Modules\MPtr.bas
 'MErr.bas in ..\Err_CorrectErrorHandling\Modules\MErr.bas
 '
+Private Const RRF_RT_REG_NONE           As Long = &H1     ' Restrict type to REG_NONE.
+Private Const RRF_RT_REG_SZ             As Long = &H2     ' Restrict type to REG_SZ.
+Private Const RRF_RT_REG_EXPAND_SZ      As Long = &H4     ' Restrict type to REG_EXPAND_SZ.
+Private Const RRF_RT_REG_BINARY         As Long = &H8     ' Restrict type to REG_BINARY.
+Private Const RRF_RT_REG_DWORD          As Long = &H10    ' Restrict type to REG_DWORD.
+Private Const RRF_RT_DWORD              As Long = &H18    ' Restrict type to 32-bit RRF_RT_REG_BINARY | RRF_RT_REG_DWORD.
+Private Const RRF_RT_REG_MULTI_SZ       As Long = &H20    ' Restrict type to REG_MULTI_SZ.
+Private Const RRF_RT_REG_QWORD          As Long = &H40    ' Restrict type to REG_QWORD.
+Private Const RRF_RT_QWORD              As Long = &H48    ' Restrict type to 64-bit RRF_RT_REG_BINARY | RRF_RT_REG_QWORD.
+Private Const RRF_RT_ANY                As Long = &HFFFF& ' No type restriction.
+
 Private Const REG_NONE                  As Long = 0 ' No value type
 Private Const REG_ERROR_NONE            As Long = 0 ' &H0&
 Private Const REG_SZ                    As Long = 1 ' Unicode null terminated string
