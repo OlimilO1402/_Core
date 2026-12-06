@@ -85,7 +85,7 @@ Public LongPtr_Empty As LongPtr
 ' https://learn.microsoft.com/en-us/windows/win32/api/oaidl/ns-oaidl-safearraybound
 ' a SafeArray-descriptor serves perfectly as a universal pointer
 Public Type TUDTPtr
-    pSA        As LongPtr ' pointer to cDims
+    psa        As LongPtr ' pointer to cDims
     Reserved   As LongPtr ' vbVarType / IRecordInfo
     cDims      As Integer ' The number of Dimensions
     fFeatures  As Integer ' Flags SAFeature but int16
@@ -99,7 +99,7 @@ End Type
 ' the TSafeArrayPtr lightweight-object structure
 Public Type TSafeArrayPtr
     pSAPtr As TUDTPtr
-    pSA()  As TUDTPtr
+    psa()  As TUDTPtr
 End Type
 
 'Public Type VBGuid
@@ -192,8 +192,9 @@ End Type
         'https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-rtlcomparememory
         Public Declare PtrSafe Function RtlCompareMemory Lib "kernel32" (ByRef pSrc0 As Any, ByRef pSrc1 As Any, ByVal BytLen As Long) as Long
     #End If
-    Private Declare PtrSafe Function IsBadCodePtr Lib "kernel32" (ByVal lpfn As LongPtr) As Long
+    Public Declare PtrSafe Function IsBadCodePtr Lib "kernel32" (ByVal lpfn As LongPtr) As Long
     Public Declare PtrSafe Function ArrPtr Lib "msvbvm60" Alias "VarPtr" (ByRef pArr() As Any) As LongPtr
+    Public Declare PtrSafe Sub SafeArrayAccessData Lib "oleaut32" (ByVal psa As Any, ByRef ppvData_out As Any)
     
     Private Declare PtrSafe Function lstrlen Lib "kernel32.dll" Alias "lstrlenA" (ByVal lpString As String) As Long
     Private Declare PtrSafe Function lstrcpy Lib "kernel32.dll" Alias "lstrcpyA" (ByVal lpStrDst As String, ByVal lpStrSrc As String) As Long
@@ -229,12 +230,13 @@ End Type
     Public Declare Function lstrlenW Lib "kernel32" (ByVal lpString As LongPtr) As Long
     Public Declare Function lstrcpyW Lib "kernel32" (ByVal lpStrDst As LongPtr, ByVal lpStrSrc As LongPtr) As Long
     
-    Public Declare Function SafeArrayCreate Lib "Oleaut32" (ByVal vt As Integer, ByVal cDims As Long, ByRef rgsabound As SafeArrayBound) As Long
-    Public Declare Function SafeArrayCreateEx Lib "Oleaut32" (ByVal vt As Integer, ByVal cDims As Long, ByRef rgsabound As SafeArrayBound, ByRef pvExtra As Any) As Long
-    Public Declare Function SafeArrayCreateVector Lib "Oleaut32" (ByVal vt As Integer, ByVal lLBound As Long, ByVal cElements As Long) As Long
-    Public Declare Function SafeArrayCreateVectorEx Lib "Oleaut32" (ByVal vt As Integer, ByVal lLBound As Long, ByVal cElements As Long, ByRef pvExtra As Any) As Long
-    Public Declare Function SafeArrayGetDim Lib "Oleaut32" (ByRef pSA As SafeArray) As Long
-    Public Declare Function SafeArrayGetElemsize Lib "Oleaut32" (ByRef pSA As SafeArray) As Long
+    Public Declare Function SafeArrayCreate Lib "oleaut32" (ByVal vt As Integer, ByVal cDims As Long, ByRef rgsabound As SafeArrayBound) As Long
+    Public Declare Function SafeArrayCreateEx Lib "oleaut32" (ByVal vt As Integer, ByVal cDims As Long, ByRef rgsabound As SafeArrayBound, ByRef pvExtra As Any) As Long
+    Public Declare Function SafeArrayCreateVector Lib "oleaut32" (ByVal vt As Integer, ByVal lLBound As Long, ByVal cElements As Long) As Long
+    Public Declare Function SafeArrayCreateVectorEx Lib "oleaut32" (ByVal vt As Integer, ByVal lLBound As Long, ByVal cElements As Long, ByRef pvExtra As Any) As Long
+    Public Declare Function SafeArrayGetDim Lib "oleaut32" (ByRef psa As SafeArray) As Long
+    Public Declare Function SafeArrayGetElemsize Lib "oleaut32" (ByRef psa As SafeArray) As Long
+    Public Declare Sub SafeArrayAccessData Lib "oleaut32" (ByVal psa As Any, ByRef ppvData_out As Any)
        
 #End If
 ' ^ ' ############################## ' ^ '    All Copy Memory Functions    ' ^ ' ############################## ' ^ '
@@ -324,6 +326,52 @@ Public Sub ZeroSAPtr(ByVal pArr As LongPtr)
     RtlZeroMemory ByVal pArr, MPtr.SizeOf_LongPtr
 End Sub
 
+Public Function DataPtr(ByVal SAPtr As LongPtr) As LongPtr
+    SafeArrayAccessData SAPtr, DataPtr
+End Function
+
+Public Function UboundDim(Arr) As Long
+    'not for array of ud-type
+Try: On Error GoTo Catch
+    UboundDim = UBound(Arr)
+    Exit Function
+Catch:
+    UboundDim = -1
+End Function
+
+Public Function SafeUbound(ByVal pArr As LongPtr) As Long
+    'for every array
+    'usage: UboundArr(ArrPtr(myarr))
+    If pArr = 0 Then
+        SafeUbound = -1
+    Else
+        'UboundArr = UBound(arr)
+        Dim sa As Long: sa = SAPtr(pArr)
+        If sa = 0 Then
+            SafeUbound = -1
+        Else
+            Call GetMem4(ByVal sa + 16, SafeUbound)
+            If SafeUbound > 0 Then SafeUbound = SafeUbound - 1
+        End If
+    End If
+End Function
+
+Public Function Length(ByVal pArr As LongPtr) As Long
+    'for every array
+    'usage: UboundArr(ArrPtr(myarr))
+    If pArr = 0 Then
+        Length = -1
+    Else
+        'UboundArr = UBound(arr)
+        Dim sa As Long: sa = SAPtr(pArr)
+        If sa <> 0 Then
+            Call GetMem4(ByVal sa + 16, Length)
+        End If
+    End If
+End Function
+
+
+
 ' ^ ############################## ^ '    Array-Ptr Functions    ' ^ ############################## ^ '
 
 ' v ############################## v '    Array Functions   ' v ############################## v '
@@ -397,13 +445,13 @@ Catch:
 End Function
 
 Public Function GetArrayDescriptor(ByVal pArr As LongPtr) As SafeArray
-    Dim pSA As LongPtr
+    Dim psa As LongPtr
     'pSA = DeRef(pArr)
-    RtlMoveMemory pSA, ByVal pArr, SizeOf_LongPtr
+    RtlMoveMemory psa, ByVal pArr, SizeOf_LongPtr
     'Make sure we have a descriptor
-    If pSA Then
+    If psa Then
         'Copy the SafeArray descriptor
-        RtlMoveMemory GetArrayDescriptor, ByVal pSA, LenB(GetArrayDescriptor)
+        RtlMoveMemory GetArrayDescriptor, ByVal psa, LenB(GetArrayDescriptor)
     End If
 End Function
 
@@ -531,8 +579,8 @@ End Sub
 
 Public Sub CopyColPtr(ByVal pArrPtrDst As LongPtr, ByVal pVarPtrRow As LongPtr, ByVal cElements As Long)
 Try: On Error GoTo Catch
-    Dim pSA As LongPtr: pSA = DeRefF(pArrPtrDst)
-    Dim p   As LongPtr:   p = UnsignedAdd(pSA, 12) 'wieso 12?
+    Dim psa As LongPtr: psa = DeRefF(pArrPtrDst)
+    Dim p   As LongPtr:   p = UnsignedAdd(psa, 12) 'wieso 12?
     'den Datenpointer kopieren
     RtlMoveMemory ByVal p, pVarPtrRow, SizeOf_LongPtr
     'die Anzahl kopieren
@@ -548,13 +596,10 @@ Public Sub AssignArray(ByVal pArrPtrDst As Long, ByVal pArrPtrSrc As Long)
 End Sub
 
 Public Sub ZeroPvData(ByVal pArr As LongPtr)
-    Dim pSA     As LongPtr:     pSA = DeRefF(pArr)
-    Dim ppvData As LongPtr: ppvData = UnsignedAdd(pSA, 12) 'wieso 12?
+    Dim psa     As LongPtr:     psa = DeRefF(pArr)
+    Dim ppvData As LongPtr: ppvData = UnsignedAdd(psa, 12) 'wieso 12?
     RtlZeroMemory ppvData, SizeOf_LongPtr
 End Sub
-
-
-
 
 Public Function Array_Count(Arr, Optional nDim As Long = 1) As Long
 Try: On Error GoTo Catch
@@ -609,6 +654,10 @@ Public Function FncPtr(ByVal pFunction As LongPtr) As LongPtr
     ' bei (AddressOf X) + 22, AddressOf X selber zeigt nur auf einen Stub. (getestet mit VB 6)
     RtlMoveMemory FncPtr, ByVal pFunction + IDE_ADDROF_REL, SizeOf_LongPtr
     If IsBadCodePtr(FncPtr) Then FncPtr = pFunction
+End Function
+
+Public Function CLngPtr(v) As LongPtr
+    CLngPtr = v
 End Function
 
 ' http://www.activevb.de/tipps/vb6tipps/tipp0347.html
@@ -994,7 +1043,7 @@ Public Sub New_UDTPtr(ByRef this As TUDTPtr, _
                       Optional ByVal lLBound As Long = 0)
     
     With this
-        .pSA = VarPtr(.cDims) 'nur als Sub wegen VarPtr(cDims)
+        .psa = VarPtr(.cDims) 'nur als Sub wegen VarPtr(cDims)
         .cDims = 1
         .cbElements = bytesPerElement
         .fFeatures = CInt(Feature)
@@ -1020,7 +1069,7 @@ Public Function UDTPtr_ToStr(this As TUDTPtr) As String
     Dim s As String
     Dim saf As SAFeature
     With this
-        s = s & "pSA        : " & CStr(.pSA) & vbCrLf
+        s = s & "pSA        : " & CStr(.psa) & vbCrLf
         s = s & "cDims      : " & CStr(.cDims) & vbCrLf
         
         saf = .fFeatures
@@ -1161,13 +1210,13 @@ Public Sub New_SafeArrayPtr(this As TSafeArrayPtr)
     ' works only as a Sub (with ByRef this) because of VarPtr(cDims)
     With this
         New_UDTPtr .pSAPtr, SAFeature.FADF_EMBEDDED Or SAFeature.FADF_STATIC Or SAFeature.FADF_RECORD, LenB(.pSAPtr)
-        SAPtr(ArrPtr(.pSA)) = .pSAPtr.pSA
+        SAPtr(ArrPtr(.psa)) = .pSAPtr.psa
     End With
 End Sub
 
 Public Sub SafeArrayPtr_Delete(this As TSafeArrayPtr)
     ' deletes a TSafeArrayPtr-lightweight-object
-    ZeroSAPtr ByVal ArrPtr(this.pSA)
+    ZeroSAPtr ByVal ArrPtr(this.psa)
 End Sub
 
 Public Property Let SafeArrayPtr_SAPtr(this As TSafeArrayPtr, ByVal Value As LongPtr)
@@ -1184,7 +1233,7 @@ Public Property Let SafeArrayPtr_SAPtr(this As TSafeArrayPtr, ByVal Value As Lon
 End Property
 
 Public Function SafeArrayPtr_ToStr(this As TSafeArrayPtr) As String
-    SafeArrayPtr_ToStr = MPtr.UDTPtr_ToStr(this.pSA(0))
+    SafeArrayPtr_ToStr = MPtr.UDTPtr_ToStr(this.psa(0))
 End Function
 
 Private Function VBVarType_ToStr(vt As VbVarType) As String
@@ -1225,7 +1274,7 @@ Public Sub New_ByteSwapper(this As TByteSwapper, Optional ByVal CountBytes As Lo
     With this
         New_UDTPtr .pB, FADF_EMBEDDED Or FADF_STATIC, 1, CountBytes
         'Call PutMem4(ByVal ArrPtr(.b), .pB.pSA)
-        SAPtr(ArrPtr(.b)) = .pB.pSA
+        SAPtr(ArrPtr(.b)) = .pB.psa
     End With
 End Sub
 
@@ -1238,6 +1287,14 @@ Public Sub ByteSwapper_Delete(this As TByteSwapper)
     ZeroSAPtr ByVal ArrPtr(this.b)
 End Sub
 
+Public Sub Rotate2L(ByRef IntVal As Integer)
+    Dim b(0 To 1) As Byte
+    Dim tmp As Byte
+    Call GetMem2(IntVal, b(0))
+    tmp = b(0):    b(0) = b(1):    b(1) = tmp:
+    Call GetMem2(b(0), IntVal)
+End Sub
+
 Public Sub Rotate2(this As TByteSwapper)
     ' swaps 2 bytes
     With this
@@ -1246,6 +1303,24 @@ Public Sub Rotate2(this As TByteSwapper)
         .b(1) = .tmpByte
     End With
 End Sub
+
+Public Function Rotate3Byte(b() As Byte) As Long
+    Dim bTmp(0 To 3) As Byte
+    bTmp(0) = b(2)
+    'b(1) = b(1)
+    b(2) = b(0)
+    Call GetMem4(bTmp(0), Rotate3Byte)
+End Function
+
+Public Sub Rotate4L(ByRef lngval As Long)
+    Dim b(0 To 3) As Byte
+    Dim tmp As Byte
+    Call GetMem4(lngval, b(0))
+    tmp = b(0):    b(0) = b(3):    b(3) = tmp:
+    tmp = b(1):    b(1) = b(2):    b(2) = tmp
+    Call GetMem4(b(0), lngval)
+End Sub
+
 Public Sub Rotate4(this As TByteSwapper)
     ' swaps 4 bytes
     With this
@@ -1319,9 +1394,9 @@ Public Sub RotateArray(this As TByteSwapper, vArr)
     ' the Array may be of type Integer, Long, Currency, Single or Double.
     ' if you want to use an Array of UD-Type-elementes instead, use the function RotateUDTArray (see below).
     If Not IsArray(vArr) Then Exit Sub
-    Dim pSA As TSafeArrayPtr: Call New_SafeArrayPtr(pSA)
+    Dim psa As TSafeArrayPtr: Call New_SafeArrayPtr(psa)
     'SAPtr(pSA) = VarSAPtr(VArr)
-    SafeArrayPtr_SAPtr(pSA) = VarSAPtr(vArr) ' = VArrPtr(vArr)
+    SafeArrayPtr_SAPtr(psa) = VarSAPtr(vArr) ' = VArrPtr(vArr)
     Dim i  As Long
     Dim p  As Long
     Dim pc As Long
@@ -1336,9 +1411,9 @@ Public Sub RotateArray(this As TByteSwapper, vArr)
     If cnt > 0 Then
         With this
             If .pB.pvData = 0 Then
-                .pB.pvData = pSA.pSA(0).pvData 'VarPtr(vArr(0))
+                .pB.pvData = psa.psa(0).pvData 'VarPtr(vArr(0))
             End If
-            .pB.cElements = pSA.pSA(0).cbElements 'LenB(vArr(0))
+            .pB.cElements = psa.psa(0).cbElements 'LenB(vArr(0))
             Select Case .pB.cbElements
             Case 2
                 For i = lb To ub
@@ -1380,7 +1455,7 @@ Public Sub RotateArray(this As TByteSwapper, vArr)
             End Select
         End With
     End If
-    SafeArrayPtr_Delete pSA
+    SafeArrayPtr_Delete psa
 End Sub
 
 'Eine entsprechende Funktion in der SwapByteOrderDll könnte in etwa so aussehen

@@ -46,7 +46,7 @@ Public Function MessError(ClsName As String, FncName As String, _
         
         Dim sErr As String:  sErr = ClsName & "::" & FncName
         If Len(AddInfo) Then sErr = sErr & vbCrLf & "Info:   " & AddInfo
-        If Err.number Then sErr = sErr & vbCrLf & "ErrNr " & Err.number & " (&H" & Hex(Err.number) & "): " & Err.Description
+        If Err.Number Then sErr = sErr & vbCrLf & "ErrNr " & Err.Number & " (&H" & Hex(Err.Number) & "): " & Err.Description
         If Err.LastDllError Then sErr = sErr & vbCrLf & "DllErrNr: " & Err.LastDllError & ": " & WinApiError_ToStr(Err.LastDllError) '& Err.Description
         Dim LastError As Long: LastError = GetLastError
         If LastError Then sErr = sErr & vbCrLf & "LastError " & LastError & ": " & WinApiError_ToStr(LastError)
@@ -105,14 +105,14 @@ End Property
 '                            Optional bErrLog As Boolean = True, _
 '                            Optional vbDecor As VbMsgBoxStyle = vbOKCancel, _
 '                            Optional bRetry As Boolean) As VbMsgBoxResult
-'
+'    Dim TypeNameMe As String: TypeNameMe = TypeName(Me) '"ModuleName"
 '    If bRetry Then
 '
-'        ErrHandler = MessErrorRetry(TypeName(Me), FuncName, AddInfo, WinApiError, bErrLog)
+'        ErrHandler = MessErrorRetry(TypeNameMe, FuncName, AddInfo, WinApiError, bErrLog)
 '
 '    Else
 '
-'        ErrHandler = MessError(TypeName(Me), FuncName, AddInfo, WinApiError, bLoud, bErrLog, vbDecor)
+'        ErrHandler = MessError(TypeNameMe, FuncName, AddInfo, WinApiError, bLoud, bErrLog, vbDecor)
 '
 '    End If
 '
