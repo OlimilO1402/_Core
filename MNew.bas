@@ -31,8 +31,8 @@ End Function
 Public Function ActionOfString(Obj As Object, ByVal ActionName As String) As ActionOfString
     Set ActionOfString = New ActionOfString: ActionOfString.New_ Obj, ActionName
 End Function
-Public Function ActionEvent(src As Object, Optional ByVal aID As Long, Optional ByVal aCmd As String, Optional ByVal lwhen As Long, Optional ByVal modifi As Long) As ActionEvent
-    Set ActionEvent = New ActionEvent: ActionEvent.New_ src, aID, aCmd, lwhen, modifi
+Public Function ActionEvent(Src As Object, Optional ByVal aID As Long, Optional ByVal aCmd As String, Optional ByVal lwhen As Long, Optional ByVal modifi As Long) As ActionEvent
+    Set ActionEvent = New ActionEvent: ActionEvent.New_ Src, aID, aCmd, lwhen, modifi
 End Function
 
 Public Function AlphaPB(ForePB As PictureBox, BackPB As PictureBox) As AlphaPB
@@ -40,8 +40,8 @@ Public Function AlphaPB(ForePB As PictureBox, BackPB As PictureBox) As AlphaPB
 End Function
 
 Public Function Aluminium(ByVal BezNum As String, ByVal BezChem As String, ByVal BestKlasse As String, ByVal Erzeugnis As EAluErzeugnisForm, ByVal WerkstZust As String, ByVal Dicke_t_von As Double, ByVal Dicke_t_bis As Double, _
-                          ByVal fo As Double, ByVal fu As Double, ByVal A50 As Double, ByVal fohaz As Double, ByVal fuhaz As Double, ByVal rhoohaz As Double, ByVal rhouhaz As Double, ByVal bc As String, ByVal np As Double) As Aluminium
-    Set Aluminium = New Aluminium: Aluminium.New_ BezNum, BezChem, BestKlasse, Erzeugnis, WerkstZust, Dicke_t_von, Dicke_t_bis, fo, fu, A50, fohaz, fuhaz, rhoohaz, rhouhaz, bc, np
+                          ByVal fo As Double, ByVal fu As Double, ByVal A50 As Double, ByVal fohaz As Double, ByVal fuhaz As Double, ByVal rhoohaz As Double, ByVal rhouhaz As Double, ByVal BC As String, ByVal np As Double) As Aluminium
+    Set Aluminium = New Aluminium: Aluminium.New_ BezNum, BezChem, BestKlasse, Erzeugnis, WerkstZust, Dicke_t_von, Dicke_t_bis, fo, fu, A50, fohaz, fuhaz, rhoohaz, rhouhaz, BC, np
 End Function
 
 Public Function Angle(ByVal angleInRadians As Double) As Angle
@@ -103,12 +103,12 @@ Public Function BCHash(ByVal alg As EBCryptHashAlgo) As BCHash
 End Function
 
 '##############################'    Beams    '##############################'
-Public Function Beam(aFrm As Form, aParent As PictureBox, aName As String, Index As Long, AColor As Long) As Beam
-    Set Beam = New Beam: Beam.New_ aFrm, aParent, aName, Index, AColor
-End Function
-Public Function Beams(aPB As PictureBox) As Beams
-    Set Beams = New Beams: Beams.New_ aPB
-End Function
+'Public Function Beam(aFrm As Form, aParent As PictureBox, aName As String, Index As Long, AColor As Long) As Beam
+'    Set Beam = New Beam: Beam.New_ aFrm, aParent, aName, Index, AColor
+'End Function
+'Public Function Beams(aPB As PictureBox) As Beams
+'    Set Beams = New Beams: Beams.New_ aPB
+'End Function
 
 Public Function Beton(ByVal f_ck As Double, ByVal f_ck_cube As Double, Optional ByVal IsLeichtBeton As Boolean = False) As Beton
     Set Beton = New Beton: Beton.New_ f_ck, f_ck_cube, IsLeichtBeton
@@ -487,10 +487,10 @@ Public Function GetDefaultYear() As Integer
     GetDefaultYear = Year + IIf((Month = 12) And (Day = 15), 1, 0)
 End Function
 
-Public Function GitHubUser(ByVal LoginName As String, ByVal Id As Long, ByVal NodeID As String, ByVal AvatarURL As String, ByVal GrAvatarID As String, ByVal Url As String, ByVal HtmlUrl As String, _
+Public Function GitHubUser(ByVal LoginName As String, ByVal ID As Long, ByVal NodeID As String, ByVal AvatarURL As String, ByVal GrAvatarID As String, ByVal Url As String, ByVal HtmlUrl As String, _
                            ByVal FollowersUrl As String, ByVal FollowingUrl As String, ByVal GistsUrl As String, ByVal StarredUrl As String, ByVal SubscriptionsUrl As String, ByVal OrganizationsUrl As String, _
                            ByVal ReposUrl As String, ByVal EventsUrl As String, ByVal ReceivedEventsUrl As String, ByVal UserType As String, ByVal UserViewType As String, ByVal SiteAdmin As Boolean) As GitHubUser
-    Set GitHubUser = New GitHubUser: GitHubUser.New_ LoginName, Id, NodeID, AvatarURL, GrAvatarID, Url, HtmlUrl, _
+    Set GitHubUser = New GitHubUser: GitHubUser.New_ LoginName, ID, NodeID, AvatarURL, GrAvatarID, Url, HtmlUrl, _
                                                      FollowersUrl, FollowingUrl, GistsUrl, StarredUrl, SubscriptionsUrl, OrganizationsUrl, _
                                                      ReposUrl, EventsUrl, ReceivedEventsUrl, UserType, UserViewType, SiteAdmin
 End Function
@@ -559,8 +559,8 @@ Public Function IBANCreator(IBANInfos As IBANInfos, aIBANInfo As IBANInfo, List 
     Set IBANCreator = New IBANCreator: IBANCreator.New_ IBANInfos, aIBANInfo, List 'sArr
 End Function
 
-Public Function IBANInfo(Name As String, LC As String, bbinf As BBANInfo) As IBANInfo
-    Set IBANInfo = New IBANInfo: IBANInfo.New_ Name, LC, bbinf
+Public Function IBANInfo(Name As String, lc As String, bbinf As BBANInfo) As IBANInfo
+    Set IBANInfo = New IBANInfo: IBANInfo.New_ Name, lc, bbinf
 End Function
 
 Public Function IBANInfos(aPFN As String) As IBANInfos
@@ -791,13 +791,13 @@ End Function
 'Public Function nTupel(Of_Typ As VbVarType, ByVal nCount As Long) As nTupel
 '    Set nTupel = New nTupel: nTupel.New_ Of_Typ, nCount
 'End Function
-Public Function nTupel(Of_Type As VbVarType, ByVal nCount As Long, ParamArray params()) As nTupel
+Public Function nTupel(Of_Type As VbVarType, ByVal nCount As Long, ParamArray Params()) As nTupel
     Set nTupel = New nTupel: nTupel.New_ Of_Type, nCount
-    Dim i As Long, u As Long: u = UBound(params)
+    Dim i As Long, u As Long: u = UBound(Params)
     If Of_Type = vbObject Then
-        For i = 0 To u: Set nTupel.Values(i) = params(i): Next
+        For i = 0 To u: Set nTupel.Values(i) = Params(i): Next
     Else
-        For i = 0 To u:     nTupel.Values(i) = params(i): Next
+        For i = 0 To u:     nTupel.Values(i) = Params(i): Next
     End If
 End Function
 
@@ -805,7 +805,7 @@ Public Function Nullable(ByVal vt As EVbVarType) As Nullable
     Set Nullable = New Nullable: Nullable.New_ vt
 End Function
 
-Public Function OperatingSystem(Platform As PlatformID, aVersion As Version) As OperatingSystem
+Public Function OperatingSystem(Platform As PlatformID, aVersion As version) As OperatingSystem
     Set OperatingSystem = New OperatingSystem: OperatingSystem.New_ Platform, aVersion
 End Function
 
@@ -826,9 +826,10 @@ End Function
 
 ' ############################## '    PathFileName    ' ############################## '
 Public Function PathFileName(ByVal aPathOrPFN As String, _
-                    Optional ByVal aFileName As String, _
-                    Optional ByVal aExt As String) As PathFileName
-    Set PathFileName = New PathFileName: PathFileName.New_ aPathOrPFN, aFileName, aExt
+                             Optional ByVal aFileName As String, _
+                             Optional ByVal aExt As String, _
+                             Optional bValid As Boolean = False) As PathFileName
+    Set PathFileName = New PathFileName: PathFileName.New_ aPathOrPFN, aFileName, aExt, bValid
 End Function
 
 Public Function Pdf(ByVal aPdfPFN As PathFileName) As Pdf
@@ -918,13 +919,13 @@ Public Function ProcessEntry(aSnapShot As Snapshot) As ProcessEntry
 End Function
 'Hohlprofile
 'Kreis & Ellipse
-Public Function ProfilHohlKrEl(ByVal norm As String, ByVal Name As String, ByVal H_mm As Double, ByVal B_mm As Double, ByVal T_mm As Double, Optional ByVal IsKaltgefertigt As Boolean = False) As ProfilHohlKrEl
-    Set ProfilHohlKrEl = New ProfilHohlKrEl: ProfilHohlKrEl.New_ norm, Name, H_mm, B_mm, T_mm, IsKaltgefertigt
+Public Function ProfilHohlKrEl(ByVal Norm As String, ByVal Name As String, ByVal H_mm As Double, ByVal B_mm As Double, ByVal T_mm As Double, Optional ByVal IsKaltgefertigt As Boolean = False) As ProfilHohlKrEl
+    Set ProfilHohlKrEl = New ProfilHohlKrEl: ProfilHohlKrEl.New_ Norm, Name, H_mm, B_mm, T_mm, IsKaltgefertigt
 End Function
 
 'Quadrat & Rechteck
-Public Function ProfilHohlQuRe(ByVal norm As String, ByVal Name As String, ByVal H_mm As Double, ByVal B_mm As Double, ByVal T_mm As Double, Optional ra, Optional Ri, Optional ByVal IsKaltgefertigt As Boolean = False) As ProfilHohlQuRe
-    Set ProfilHohlQuRe = New ProfilHohlQuRe: ProfilHohlQuRe.New_ norm, Name, H_mm, B_mm, T_mm, ra, Ri, IsKaltgefertigt
+Public Function ProfilHohlQuRe(ByVal Norm As String, ByVal Name As String, ByVal H_mm As Double, ByVal B_mm As Double, ByVal T_mm As Double, Optional ra, Optional Ri, Optional ByVal IsKaltgefertigt As Boolean = False) As ProfilHohlQuRe
+    Set ProfilHohlQuRe = New ProfilHohlQuRe: ProfilHohlQuRe.New_ Norm, Name, H_mm, B_mm, T_mm, ra, Ri, IsKaltgefertigt
 End Function
 
 
@@ -933,8 +934,8 @@ End Function
 '    Set ProfilVollHI = New ProfilVollHI: ProfilVollHI.New_ Norm, Name, H_mm, B_mm, Tw_mm, Tf_mm, R_mm
 'End Function
 
-Public Function ProfilVollHIN(ByVal norm As String, ByVal Name As String, ByVal H_mm As Double, ByVal B_mm As Double, ByVal Tw_mm As Double, ByVal Tf_mm As Double, Optional ByVal R1_mm As Double = 0, Optional ByVal R2_mm As Double = 0, Optional ByVal Stg_Proz As Double = 0) As ProfilVollHIN
-    Set ProfilVollHIN = New ProfilVollHIN: ProfilVollHIN.New_ norm, Name, H_mm, B_mm, Tw_mm, Tf_mm, R1_mm, R2_mm, Stg_Proz
+Public Function ProfilVollHIN(ByVal Norm As String, ByVal Name As String, ByVal H_mm As Double, ByVal B_mm As Double, ByVal Tw_mm As Double, ByVal Tf_mm As Double, Optional ByVal R1_mm As Double = 0, Optional ByVal R2_mm As Double = 0, Optional ByVal Stg_Proz As Double = 0) As ProfilVollHIN
+    Set ProfilVollHIN = New ProfilVollHIN: ProfilVollHIN.New_ Norm, Name, H_mm, B_mm, Tw_mm, Tf_mm, R1_mm, R2_mm, Stg_Proz
 End Function
 
 Public Function ProfilVollKr(ByVal D_mm As Double) As ProfilVollKr
@@ -942,12 +943,12 @@ Public Function ProfilVollKr(ByVal D_mm As Double) As ProfilVollKr
 End Function
 
 'Bsp: "UPN 220", "DIN EN 10365", 220, 80, 9, , 12.5, 6.5
-Public Function ProfilVollUN(ByVal norm As String, ByVal Name As String, ByVal H_mm As Double, ByVal B_mm As Double, ByVal Tw_mm As Double, ByVal Tf_mm As Double, Optional b1_mm, Optional ByVal R1_mm As Double = 0, Optional ByVal R2_mm As Double = 0, Optional Stg_Proz) As ProfilVollUN
-    Set ProfilVollUN = New ProfilVollUN: ProfilVollUN.New_ norm, Name, H_mm, B_mm, Tw_mm, Tf_mm, b1_mm, R1_mm, R2_mm, Stg_Proz
+Public Function ProfilVollUN(ByVal Norm As String, ByVal Name As String, ByVal H_mm As Double, ByVal B_mm As Double, ByVal Tw_mm As Double, ByVal Tf_mm As Double, Optional b1_mm, Optional ByVal R1_mm As Double = 0, Optional ByVal R2_mm As Double = 0, Optional Stg_Proz) As ProfilVollUN
+    Set ProfilVollUN = New ProfilVollUN: ProfilVollUN.New_ Norm, Name, H_mm, B_mm, Tw_mm, Tf_mm, b1_mm, R1_mm, R2_mm, Stg_Proz
 End Function
 
-Public Function ProfilVollRe(ByVal norm As String, ByVal Name As String, ByVal H_mm As Double, ByVal B_mm As Double) As ProfilVollRe
-    Set ProfilVollRe = New ProfilVollRe: ProfilVollRe.New_ norm, Name, H_mm, B_mm
+Public Function ProfilVollRe(ByVal Norm As String, ByVal Name As String, ByVal H_mm As Double, ByVal B_mm As Double) As ProfilVollRe
+    Set ProfilVollRe = New ProfilVollRe: ProfilVollRe.New_ Norm, Name, H_mm, B_mm
 End Function
 
 Public Function ProfilVollViertelKr(ByVal R_mm As Double, ByVal Drehung As EViertelKreisDrehung) As ProfilVollViertelKr
@@ -1245,9 +1246,9 @@ Public Function VBEnum(ByVal Modifier As EAcsModifier, ByVal Name As String, ByV
     Set VBEnum = New VBEnum: VBEnum.New_ Modifier, Name, IsBitRow
 End Function
 
-Public Function VBEnum_(ByVal AccessModifier As VBAccessModifier, ByVal Name As String) As VBEnum
-    Set VBEnum = New VBEnum: VBEnum.New_ AccessModifier, Name
-End Function
+'Public Function VBEnum_(ByVal AccessModifier As VBAccessModifier, ByVal Name As String) As VBEnum
+'    Set VBEnum = New VBEnum: VBEnum.New_ AccessModifier, Name
+'End Function
 
 Public Function VBEnumConst(ByVal Name As String, ByVal Value As Variant, ByVal IsHex As Boolean) As VBEnumConst
     Set VBEnumConst = New VBEnumConst: VBEnumConst.New_ Name, Value, IsHex
@@ -1301,20 +1302,20 @@ Public Function VBTypeVar(ByVal Name As String, ByVal DataType As VbVarType, Opt
     Set VBTypeVar = New VBTypeVar: VBTypeVar.New_ Name, DataType, TypeName
 End Function
 
-Public Function Version(ByVal Major As Long, ByVal Minor As Long, Optional ByVal Build As Long = -1, Optional ByVal Revision As Long = -1) As Version
-    Set Version = New Version: Version.New_ Major, Minor, Build, Revision
+Public Function version(ByVal Major As Long, ByVal Minor As Long, Optional ByVal Build As Long = -1, Optional ByVal Revision As Long = -1) As version
+    Set version = New version: version.New_ Major, Minor, Build, Revision
 End Function
 
-Public Function VersionA() As Version
-    Set VersionA = New Version: VersionA.NewA
+Public Function VersionA() As version
+    Set VersionA = New version: VersionA.NewA
 End Function
 
-Public Function VersionD(Optional DateValue) As Version
-    Set VersionD = New Version: VersionD.NewD DateValue
+Public Function VersionD(Optional DateValue) As version
+    Set VersionD = New version: VersionD.NewD DateValue
 End Function
 
-Public Function VersionS(ByVal VersionString As String) As Version
-    Set VersionS = New Version: VersionS.NewS VersionString
+Public Function VersionS(ByVal VersionString As String) As version
+    Set VersionS = New version: VersionS.NewS VersionString
 End Function
 
 Public Function VVariant(Value) As VVariant
@@ -1381,8 +1382,8 @@ Public Function WinAPIRectXYWH(ByVal x As Long, ByVal y As Long, ByVal Width As 
     With WinApiRECT: .Left = x: .Top = y: .Right = x + Width: .Bottom = y + Height: End With
 End Function
 
-Public Function WinAPISize(ByVal W As Long, ByVal H As Long) As WinAPISize
-    With WinAPISize: .Width = W: .Height = H: End With
+Public Function WinAPISize(ByVal W As Long, ByVal h As Long) As WinAPISize
+    With WinAPISize: .Width = W: .Height = h: End With
 End Function
 
 Public Function Window(ByVal Name As String, Optional ByVal Caption As String, Optional ByVal Style As EWndStyle = EWndStyle.VBFormStyle_Sizable, Optional ByVal StyleEx As EWndStyleEx = EWndStyleEx.VBFormStyleEx_Sizable) As Window

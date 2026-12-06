@@ -5,7 +5,7 @@ Option Explicit
 'https://learn.microsoft.com/de-de/windows/win32/seccng/creating-a-hash-with-cng
 
 'bcrypt.h
-Private Enum ENTSTATUS
+Public Enum ENTSTATUS
 '#define BCRYPT_SUCCESS(Status) (((NTSTATUS)(Status)) >= 0)
     STATUS_SUCCESS = 0          'The function was successful.
     STATUS_UNSUCCESSFUL = &HC0000001
@@ -395,7 +395,7 @@ Private Sub CleanUp()
     End If
 End Sub
 
-Private Function ENTSTATUS_ToStr(e As ENTSTATUS) As String
+Public Function ENTSTATUS_ToStr(e As ENTSTATUS) As String
     Dim s As String
     Select Case e
     Case ENTSTATUS.STATUS_SUCCESS:           s = "STATUS_SUCCESS: The function was successful"
@@ -406,6 +406,15 @@ Private Function ENTSTATUS_ToStr(e As ENTSTATUS) As String
     Case ENTSTATUS.STATUS_INVALID_PARAMETER: s = "STATUS_INVALID_PARAMETER: One or more parameters are not valid."
     End Select
     ENTSTATUS_ToStr = s
+End Function
+
+Public Sub ReportError(ByVal dwErrCode As Long)
+    'wprintf( L"Error: 0x%08x (%d)\n", dwErrCode, dwErrCode );
+    MsgBox "Error: " & Hex(dwErrCode) & " " & dwErrCode & vbCrLf & ENTSTATUS_ToStr(dwErrCode)
+End Sub
+
+Public Function Success(ByVal aStatus As Long) As Boolean
+    Success = aStatus = ENTSTATUS.STATUS_SUCCESS
 End Function
 
 '// THIS CODE AND INFORMATION IS PROVIDED "AS IS" WITHOUT WARRANTY OF

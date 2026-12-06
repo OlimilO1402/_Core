@@ -54,11 +54,15 @@ Private Sub Class_Terminate()
     Stream_CClose
 End Sub
 
-Private Property Get Stream_IsEOF() As Boolean
-    Stream_IsEOF = EOF(m_FNr)
+Public Property Get FileName() As String
+    FileName = m_FNm
 End Property
 
-Private Sub Stream_Read(ByVal pDst As Long, ByVal BytLength As Long)
+Public Property Get IsEOF() As Boolean
+        IsEOF = EOF(m_FNr)
+End Property
+
+Public Sub Read(ByVal pDst As Long, ByVal BytLength As Long)
 Try: On Error GoTo Catch
     If pDst = 0 Or BytLength = 0 Then Exit Sub
     ReDim bytbuffer(0 To BytLength - 1) As Byte
@@ -67,7 +71,8 @@ Try: On Error GoTo Catch
     Exit Sub
 Catch: ErrHandler "Read"
 End Sub
-Private Sub Stream_WWrite(ByVal pSrc As Long, ByVal BytLength As Long)
+
+Public Sub WWrite(ByVal pSrc As Long, ByVal BytLength As Long)
 Try: On Error GoTo Catch
     If pSrc = 0 Or BytLength = 0 Then Exit Sub
     ReDim bytbuffer(0 To BytLength - 1) As Byte
@@ -77,31 +82,35 @@ Try: On Error GoTo Catch
 Catch: ErrHandler "Write"
 End Sub
 
-Private Property Let Stream_Position(ByVal Value As Long)
+Public Property Let Position(ByVal Value As Long)
 Try: On Error GoTo Catch
     Seek m_FNr, Value
     Exit Property
 Catch: ErrHandler "Let_Position"
 End Property
-Private Property Get Stream_Position() As Long
+
+Public Property Get Position() As Long
 Try: On Error GoTo Catch
-    Stream_Position = Seek(m_FNr)
+    Position = Seek(m_FNr)
     Exit Property
 Catch: ErrHandler "Get_Position"
 End Property
 
-Private Property Get Stream_Length() As Long
-    If m_FNr Then Stream_Length = LOF(m_FNr) Else Stream_Length = FileLen(m_FNm)
+Public Property Get Length() As Long
+    If m_FNr Then Length = LOF(m_FNr) Else Length = FileLen(m_FNm)
 End Property
-Private Sub Stream_Flush()
+
+Public Sub Flush()
+        'now write everything
 End Sub
-Private Sub Stream_CClose()
+
+Public Sub CClose()
     Close m_FNr
     m_FNr = 0
 End Sub
 
-Private Sub Stream_OOpen()
-    If m_FNr Then Exit Sub 'nur einmal öffnen
+Public Function OOpen() As Integer
+    If m_FNr Then Exit Function 'nur einmal öffnen
 Try: On Error GoTo Catch
     m_FNr = FreeFile
     Select Case m_FMode
@@ -281,10 +290,51 @@ Try: On Error GoTo Catch
             End Select
         End Select
     End Select
+    OOpen = m_FNr
     'Stream_OOpen = True
-    Exit Sub
+    Exit Function
 Catch: ErrHandler "Open", """" & m_FNm & """" & vbCrLf & "FileMode: " & FileMode_ToStr(m_FMode) & "; FileAccess: " & FileAccess_ToStr(m_FAccess) & "; FileShare: " & FileShare_ToStr(m_FShare)
+End Function
+
+
+' v ' ############################## ' v '    Implements Stream    ' v ' ############################## ' v '
+Private Property Get Stream_IsEOF() As Boolean
+    Stream_IsEOF = Me.IsEOF
+End Property
+
+Private Sub Stream_Read(ByVal pDst As Long, ByVal BytLength As Long)
+        Me.Read pDst, BytLength
 End Sub
+
+Private Sub Stream_WWrite(ByVal pSrc As Long, ByVal BytLength As Long)
+        Me.WWrite pSrc, BytLength
+End Sub
+
+Private Property Let Stream_Position(ByVal Value As Long)
+        Me.Position = Value
+End Property
+
+Private Property Get Stream_Position() As Long
+        Stream_Position = Me.Position
+End Property
+
+Private Property Get Stream_Length() As Long
+        Stream_Length = Me.Length
+End Property
+
+Private Sub Stream_Flush()
+        Me.Flush
+End Sub
+Private Sub Stream_CClose()
+        Me.CClose
+End Sub
+
+Private Sub Stream_OOpen()
+        Me.OOpen
+End Sub
+
+' ^ ' ############################## ' ^ '    Implements Stream    ' ^ ' ############################## ' ^ '
+
 
 Private Function FileMode_ToStr(e As FileMode) As String
     Dim s As String

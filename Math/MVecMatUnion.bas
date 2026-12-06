@@ -18,27 +18,27 @@ Public Const FADF_RECORD     As Integer = &H20    'Das Array enthält Records
 '    lLBound    As Long
 'End Type
 
-Public Type TUdtPtr
-    pSA        As Long    ' 4
-    Reserved   As Long    ' 4 ' z.B. für vbVarType oder IRecordInfo
-    cDims      As Integer ' 2
-    fFeatures  As Integer ' 2
-    cbElements As Long    ' 4
-    cLocks     As Long    ' 4
-    pvData     As Long    ' 4
-    cElemts0   As Long    ' 4
-    lLBound0   As Long    ' 4
-    cElemts1   As Long    ' 4
-    lLBound1   As Long    ' 4
-End Type            ' Sum: 40
+'Public Type TUDTPtr
+'    pSA        As Long    ' 4
+'    Reserved   As Long    ' 4 ' z.B. für vbVarType oder IRecordInfo
+'    cDims      As Integer ' 2
+'    fFeatures  As Integer ' 2
+'    cbElements As Long    ' 4
+'    cLocks     As Long    ' 4
+'    pvData     As Long    ' 4
+'    cElemts0   As Long    ' 4
+'    lLBound0   As Long    ' 4
+'    cElemts1   As Long    ' 4
+'    lLBound1   As Long    ' 4
+'End Type            ' Sum: 40
 
 'OK wir brauchen hier auch einen pudt für ein 1D-Vektor-Array und für ein 2D-Matrix-Array
 'soll man Skalar, Vektor und Matrix trennen? ok hier alles in einer großen Klasse
 'nicht trennen sonst bräuchte man extra für den Skalar eine eigene Klasse
 Public Type TVecMatUnion
-    pudt0    As TUdtPtr  '40 'nur 1 Element (Array(0))
-    pudt1    As TUdtPtr  '40 '1D-Vektor (Array(0 to u)
-    pudt2    As TUdtPtr  '40 '2D-Matrix (Array(0 to u1, 0 to u2)
+    pudt0    As TUDTPtr  '40 'nur 1 Element (Array(0))
+    pudt1    As TUDTPtr  '40 '1D-Vektor (Array(0 to u)
+    pudt2    As TUDTPtr  '40 '2D-Matrix (Array(0 to u1, 0 to u2)
     Scalar() As Double   ' 4
     AVec2()  As Vector2  ' 4
     AVec3()  As Vector3  ' 4
@@ -62,14 +62,14 @@ Public Type TVecMatUnion
     AMat()   As Double   ' 4
 End Type          ' Sum: 204
 
-Public Declare Sub RtlMoveMemory Lib "kernel32" (ByRef Dst As Any, ByRef Src As Any, ByVal BytLength As Long)
+Public Declare Sub RtlMoveMemory Lib "kernel32" (ByRef Dst As Any, ByRef Src As Any, ByVal bytLength As Long)
 
-Public Declare Sub RtlZeroMemory Lib "kernel32" (ByRef Dst As Any, ByVal BytLength As Long)
+Public Declare Sub RtlZeroMemory Lib "kernel32" (ByRef Dst As Any, ByVal bytLength As Long)
     
 'die Funktion ArrPtr geht bei allen Arrays außer bei String-Arrays
 Public Declare Function ArrPtr Lib "msvbvm60" Alias "VarPtr" (ByRef Arr() As Any) As Long
 
-Public Sub New_TVecMatUnion(tmvu As TVecMatUnion, ByVal ptr As Long) ', ByVal mRows As Byte, ByVal nCols As Byte)
+Public Sub New_TVecMatUnion(tmvu As TVecMatUnion, ByVal Ptr As Long) ', ByVal mRows As Byte, ByVal nCols As Byte)
     'Dim dbl As Double
     'Debug.Print LenB(dbl)
     Dim pSA As Long
@@ -83,7 +83,7 @@ Public Sub New_TVecMatUnion(tmvu As TVecMatUnion, ByVal ptr As Long) ', ByVal mR
             '.mRows = 10
             '.nCols = 10
             .cElemts0 = 1 '00
-            .pvData = ptr
+            .pvData = Ptr
         End With
         .pudt1 = .pudt0
         With .pudt1
@@ -133,9 +133,9 @@ Public Sub New_TVecMatUnion(tmvu As TVecMatUnion, ByVal ptr As Long) ', ByVal mR
 End Sub
 
 Public Sub Del_TVecMatUnion(tmvu As TVecMatUnion)
-    Dim l As Long: l = LenB(tmvu)
-    If l <> 204 Then Debug.Assert True
-    RtlZeroMemory ByVal VarPtr(tmvu), l
+    Dim L As Long: L = LenB(tmvu)
+    If L <> 204 Then Debug.Assert True
+    RtlZeroMemory ByVal VarPtr(tmvu), L
 End Sub
 
 'deswegen hier eine Hilfsfunktion für StringArrays

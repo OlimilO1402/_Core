@@ -14,46 +14,46 @@ Attribute VB_Exposed = False
 Option Explicit
 Implements IHasher
 
-Public Enum EBCryptHashAlgo
-    ha_None
-    ha_RSA             'BCRYPT_RSA_ALGORITHM              'nope
-    'ha_RSA_SIGN        'BCRYPT_RSA_SIGN_ALGORITHM 'This algorithm is not currently supported.
-    ha_DH              'BCRYPT_DH_ALGORITHM               'nope
-    ha_DSA             'BCRYPT_DSA_ALGORITHM              'nope
-    ha_RC2             'BCRYPT_RC2_ALGORITHM              'nope
-    ha_RC4             'BCRYPT_RC4_ALGORITHM              'nope
-    ha_AES             'BCRYPT_AES_ALGORITHM              'nope
-    ha_DES             'BCRYPT_DES_ALGORITHM              'nope
-    ha_DESX            'BCRYPT_DESX_ALGORITHM             'nope
-    ha_3DES            'BCRYPT_3DES_ALGORITHM             'nope
-    ha_3DES_112        'BCRYPT_3DES_112_ALGORITHM         'nope
-    ha_MD2             'BCRYPT_MD2_ALGORITHM                  'OK
-    ha_MD4             'BCRYPT_MD4_ALGORITHM                  'OK
-    ha_MD5             'BCRYPT_MD5_ALGORITHM                  'OK
-    ha_SHA1            'BCRYPT_SHA1_ALGORITHM                 'OK
-    ha_SHA256          'BCRYPT_SHA256_ALGORITHM               'OK
-    ha_SHA384          'BCRYPT_SHA384_ALGORITHM               'OK
-    ha_SHA512          'BCRYPT_SHA512_ALGORITHM               'OK
-    ha_AES_GMAC        'BCRYPT_AES_GMAC_ALGORITHM         'nope
-    ha_AES_CMAC        'BCRYPT_AES_CMAC_ALGORITHM         'nope
-    ha_ECDSA_P256      'BCRYPT_ECDSA_P256_ALGORITHM       'nope
-    ha_ECDSA_P384      'BCRYPT_ECDSA_P384_ALGORITHM       'nope
-    ha_ECDSA_P521      'BCRYPT_ECDSA_P521_ALGORITHM       'nope
-    ha_ECDH_P256       'BCRYPT_ECDH_P256_ALGORITHM        'nope
-    ha_ECDH_P384       'BCRYPT_ECDH_P384_ALGORITHM        'nope
-    ha_ECDH_P521       'BCRYPT_ECDH_P521_ALGORITHM        'nope
-    ha_RNG             'BCRYPT_RNG_ALGORITHM              'nope
-    ha_RNG_FIPS186_DSA 'BCRYPT_RNG_FIPS186_DSA_ALGORITHM  'nope
-    ha_RNG_DUAL_EC     'BCRYPT_RNG_DUAL_EC_ALGORITHM      'nope
-    ha_SHA3_256        'BCRYPT_SHA3_256_ALGORITHM             'OK
-    ha_SHA3_384        'BCRYPT_SHA3_384_ALGORITHM             'OK
-    ha_SHA3_512        'BCRYPT_SHA3_512_ALGORITHM             'OK
-    ha_CSHAKE128       'BCRYPT_CSHAKE128_ALGORITHM            'OK
-    ha_CSHAKE256       'BCRYPT_CSHAKE256_ALGORITHM            'OK
-    ha_KMAC128         'BCRYPT_KMAC128_ALGORITHM              'OK
-    ha_KMAC256         'BCRYPT_KMAC256_ALGORITHM              'OK
-    ha_MAX
-End Enum
+'Public Enum EBCryptHashAlgo
+'    ha_None
+'    ha_RSA             'BCRYPT_RSA_ALGORITHM              'nope
+'    'ha_RSA_SIGN        'BCRYPT_RSA_SIGN_ALGORITHM 'This algorithm is not currently supported.
+'    ha_DH              'BCRYPT_DH_ALGORITHM               'nope
+'    ha_DSA             'BCRYPT_DSA_ALGORITHM              'nope
+'    ha_RC2             'BCRYPT_RC2_ALGORITHM              'nope
+'    ha_RC4             'BCRYPT_RC4_ALGORITHM              'nope
+'    ha_AES             'BCRYPT_AES_ALGORITHM              'nope
+'    ha_DES             'BCRYPT_DES_ALGORITHM              'nope
+'    ha_DESX            'BCRYPT_DESX_ALGORITHM             'nope
+'    ha_3DES            'BCRYPT_3DES_ALGORITHM             'nope
+'    ha_3DES_112        'BCRYPT_3DES_112_ALGORITHM         'nope
+'    ha_MD2             'BCRYPT_MD2_ALGORITHM                  'OK
+'    ha_MD4             'BCRYPT_MD4_ALGORITHM                  'OK
+'    ha_MD5             'BCRYPT_MD5_ALGORITHM                  'OK
+'    ha_SHA1            'BCRYPT_SHA1_ALGORITHM                 'OK
+'    ha_SHA256          'BCRYPT_SHA256_ALGORITHM               'OK
+'    ha_SHA384          'BCRYPT_SHA384_ALGORITHM               'OK
+'    ha_SHA512          'BCRYPT_SHA512_ALGORITHM               'OK
+'    ha_AES_GMAC        'BCRYPT_AES_GMAC_ALGORITHM         'nope
+'    ha_AES_CMAC        'BCRYPT_AES_CMAC_ALGORITHM         'nope
+'    ha_ECDSA_P256      'BCRYPT_ECDSA_P256_ALGORITHM       'nope
+'    ha_ECDSA_P384      'BCRYPT_ECDSA_P384_ALGORITHM       'nope
+'    ha_ECDSA_P521      'BCRYPT_ECDSA_P521_ALGORITHM       'nope
+'    ha_ECDH_P256       'BCRYPT_ECDH_P256_ALGORITHM        'nope
+'    ha_ECDH_P384       'BCRYPT_ECDH_P384_ALGORITHM        'nope
+'    ha_ECDH_P521       'BCRYPT_ECDH_P521_ALGORITHM        'nope
+'    ha_RNG             'BCRYPT_RNG_ALGORITHM              'nope
+'    ha_RNG_FIPS186_DSA 'BCRYPT_RNG_FIPS186_DSA_ALGORITHM  'nope
+'    ha_RNG_DUAL_EC     'BCRYPT_RNG_DUAL_EC_ALGORITHM      'nope
+'    ha_SHA3_256        'BCRYPT_SHA3_256_ALGORITHM             'OK
+'    ha_SHA3_384        'BCRYPT_SHA3_384_ALGORITHM             'OK
+'    ha_SHA3_512        'BCRYPT_SHA3_512_ALGORITHM             'OK
+'    ha_CSHAKE128       'BCRYPT_CSHAKE128_ALGORITHM            'OK
+'    ha_CSHAKE256       'BCRYPT_CSHAKE256_ALGORITHM            'OK
+'    ha_KMAC128         'BCRYPT_KMAC128_ALGORITHM              'OK
+'    ha_KMAC256         'BCRYPT_KMAC256_ALGORITHM              'OK
+'    ha_MAX
+'End Enum
 
 'https://www.thesslstore.com/blog/difference-sha-1-sha-2-sha-256-hash-algorithms/
 'https://learn.microsoft.com/de-de/windows/win32/seccng/creating-a-hash-with-cng
