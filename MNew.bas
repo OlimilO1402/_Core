@@ -205,8 +205,8 @@ Public Function City(ByVal Name As String, ByVal PostalCode As String) As City
     Set City = New City: City.New_ Name, PostalCode
 End Function
 
-Public Function CMatOp(ByVal P As Long, s As String, Optional ByVal nk As Byte) As CMatOp
-    Set CMatOp = New CMatOp: CMatOp.New_ P, s, nk
+Public Function CMatOp(ByVal p As Long, s As String, Optional ByVal nk As Byte) As CMatOp
+    Set CMatOp = New CMatOp: CMatOp.New_ p, s, nk
 End Function
 Public Function CMatOpByVal(ByVal pDbl As Long, Optional ByVal mRows As Byte = 1, Optional ByVal nCols As Byte = 1) As CMatOp
     Set CMatOpByVal = New CMatOp: CMatOpByVal.NewByVal pDbl, mRows, nCols
@@ -521,7 +521,7 @@ Public Function GuidD(Data1 As Long, Data2 As Integer, Data3 As Integer, d() As 
     Set GuidD = New GUID: GuidD.NewD Data1, Data2, Data3, d
 End Function
 Public Function Guidlp(ByVal lpGuid As LongPtr) As GUID
-    Set Guidlp = New GUID: RtlMoveMemory ByVal Guidlp.Ptr, ByVal lpGuid, Guidlp.Size
+    Set Guidlp = New GUID: RtlMoveMemory ByVal Guidlp.Ptr, ByVal lpGuid, Guidlp.size
 End Function
 Public Function GuidPK(ByVal sGuid As String, ByVal PID As Long) As GUID
     Set GuidPK = New GUID: GuidPK.NewPK sGuid, PID
@@ -583,11 +583,11 @@ Public Function InternetURL(ByVal sURL As String, Optional bufferSize As Long = 
     Set InternetURL = New InternetURL: InternetURL.New_ sURL, bufferSize
 End Function
 
-Public Function IPAddress(ByVal i1 As Integer, ByVal i2 As Integer, ByVal i3 As Integer, ByVal i4 As Integer, Optional i5, Optional i6, Optional i7, Optional i8, Optional Port) As IPAddress
+Public Function IPAddress(ByVal I1 As Integer, ByVal i2 As Integer, ByVal i3 As Integer, ByVal i4 As Integer, Optional i5, Optional i6, Optional i7, Optional i8, Optional Port) As IPAddress
     If IsMissing(i5) Then
-        Set IPAddress = IPAddressV4(CByte(i1), CByte(i2), CByte(i3), CByte(i4), Port)
+        Set IPAddress = IPAddressV4(CByte(I1), CByte(i2), CByte(i3), CByte(i4), Port)
     Else
-        Set IPAddress = IPAddressV6(i1, i2, i3, i4, i5, i6, i7, i8, Port)
+        Set IPAddress = IPAddressV6(I1, i2, i3, i4, i5, i6, i7, i8, Port)
     End If
 End Function
 Public Function IPAddressV(StrLngBytesNewAddress) As IPAddress
@@ -596,8 +596,8 @@ End Function
 Public Function IPAddressV4(ByVal b1 As Byte, ByVal b2 As Byte, ByVal b3 As Byte, ByVal b4 As Byte, Optional Port) As IPAddress
     Set IPAddressV4 = New IPAddress: IPAddressV4.NewV4 b1, b2, b3, b4, Port
 End Function
-Public Function IPAddressV6(ByVal i1 As Integer, ByVal i2 As Integer, ByVal i3 As Integer, ByVal i4 As Integer, ByVal i5 As Integer, ByVal i6 As Integer, ByVal i7 As Integer, ByVal i8 As Integer, Optional Port) As IPAddress
-    Set IPAddressV6 = New IPAddress: IPAddressV6.NewV6 i1, i2, i3, i4, i5, i6, i7, i8, Port
+Public Function IPAddressV6(ByVal I1 As Integer, ByVal i2 As Integer, ByVal i3 As Integer, ByVal i4 As Integer, ByVal i5 As Integer, ByVal i6 As Integer, ByVal i7 As Integer, ByVal i8 As Integer, Optional Port) As IPAddress
+    Set IPAddressV6 = New IPAddress: IPAddressV6.NewV6 I1, i2, i3, i4, i5, i6, i7, i8, Port
 End Function
 Public Function IPAddressV4Rnd() As IPAddress
     Randomize
@@ -1078,6 +1078,10 @@ Public Function Stahl(ByVal BaustahlArt As EBaustahlArt, ByVal fykMax As Double,
     Set Stahl = New Stahl: Stahl.New_ BaustahlArt, fykMax, GueteGruppeJRJ0, Stahlgruppe, Zaehler, t_min, t_max, fyk, fuk_min, fuk_max ', LegierungsElemente
 End Function
 
+Public Function StatusBar(Owner As PictureBox) As StatusBar
+    Set StatusBar = New StatusBar: StatusBar.New_ Owner
+End Function
+
 Public Function StdPicBmp(StdPic As StdPicture) As StdPicBmp
     Set StdPicBmp = New StdPicBmp: StdPicBmp.New_ StdPic
 End Function
@@ -1434,8 +1438,8 @@ Public Function WndRect(r As WinApiRECT) As WndRect
     Set WndRect = New WndRect: WndRect.New_ r
 End Function
 
-Public Function WndRectFromMousePoint(P As WinAPIPoint) As WndRect
-    Set WndRectFromMousePoint = New WndRect: WndRectFromMousePoint.NewFromMousePoint P
+Public Function WndRectFromMousePoint(p As WinAPIPoint) As WndRect
+    Set WndRectFromMousePoint = New WndRect: WndRectFromMousePoint.NewFromMousePoint p
 End Function
 
 Public Function WndRectHWnd(ByVal hwnd As LongPtr) As WndRect

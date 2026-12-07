@@ -59,7 +59,7 @@ Option Explicit
     '    [_]
     'End Enum
     Private Declare Function ShellExecuteW Lib "shell32" ( _
-        ByVal hWnd As LongPtr, _
+        ByVal hwnd As LongPtr, _
         ByVal lpOperation As LongPtr, _
         ByVal lpFile As LongPtr, _
         ByVal lpParameters As LongPtr, _
@@ -334,7 +334,7 @@ End Property
 
 Public Function PathJoin(basepath As PathFileName) As Boolean
     'Path.GetFullPath(Path.Combine("C:\Test1\Test2", "..\Test.pdf")) ' Output: "C:\Test1\Test.pdf"
-try: On Error GoTo Catch
+Try: On Error GoTo Catch
     'Dim pfn_other As String: pfn_other = basepath.Value
     Dim mp() As String: mp = Split(Me.Path, "\")
     Dim op() As String: op = Split(basepath.Path, "\") '.Value
@@ -363,39 +363,39 @@ End Function
 Public Property Get PathCount() As Long
     'returns the number of "\" in PathOnly
     Dim c As Long, i As Long
-    Dim P As String: P = Me.PathOnly
-    If Len(P) = 0 Then Exit Property
-    For i = 1 To Len(P)
-        If Mid$(P, i, 1) = "\" Then c = c + 1
+    Dim p As String: p = Me.PathOnly
+    If Len(p) = 0 Then Exit Property
+    For i = 1 To Len(p)
+        If Mid$(p, i, 1) = "\" Then c = c + 1
     Next
     PathCount = c
     'PathCount = UBound(Split(Me.PathOnly), "\")
 End Property
-Public Property Get PathI(ByVal Index As Long) As String
-    Dim P() As String: P = Split(Me.PathOnly, "\")
-    If Index <= UBound(P) Then
-        PathI = P(Index)
+Public Property Get PathI(ByVal index As Long) As String
+    Dim p() As String: p = Split(Me.PathOnly, "\")
+    If index <= UBound(p) Then
+        PathI = p(index)
     End If
 End Property
-Public Property Let PathI(ByVal Index As Long, RHS As String)
-    Dim P() As String: P = Split(Me.PathOnly, "\")
-    If Index <= UBound(P) Then
-        P(Index) = RHS
+Public Property Let PathI(ByVal index As Long, RHS As String)
+    Dim p() As String: p = Split(Me.PathOnly, "\")
+    If index <= UBound(p) Then
+        p(index) = RHS
     End If
-    Me.PathOnly = Join$(P, "\")
+    Me.PathOnly = Join$(p, "\")
 End Property
 
 Public Function PathUp() As PathFileName
-    Dim P As String: P = m_PFN
-    If Right(P, 1) = "\" Then P = Left(P, Len(P) - 1)
-    Dim pos As Long: pos = InStrRev(P, "\")
+    Dim p As String: p = m_PFN
+    If Right(p, 1) = "\" Then p = Left(p, Len(p) - 1)
+    Dim pos As Long: pos = InStrRev(p, "\")
     If pos > 0 Then
-        Set PathUp = New_PathFileName(Left(P, pos))
+        Set PathUp = New_PathFileName(Left(p, pos))
     End If
 End Function
 
 Public Property Get TempPath() As String
-try: On Error GoTo Catch
+Try: On Error GoTo Catch
     TempPath = Environ("TMP")
     If Len(TempPath) = 0 Then TempPath = Environ("TEMP")
     TempPath = TempPath & "\"
@@ -411,8 +411,8 @@ End Property
 Public Property Get attributes() As VbFileAttribute
     'works for existing files/pathes only!
     'Extras->Optionen->Allgemein->Unterbrechen bei Fehlern->(#)Bei nicht verarbeiteten Fehlern
-try: On Error GoTo Catch
-    attributes = getAttr(m_PFN)
+Try: On Error GoTo Catch
+    attributes = GetAttr(m_PFN)
 Catch:
 End Property
 'Public Property Get VersionInfo() As FileVersionInfo
@@ -481,23 +481,29 @@ End Property
 ' ^ ####################### ^ ' Public ReadOnly Boolean Properties ' ^ ####################### ^ '
 
 ' v ############################## v '   Public Functions   ' v ############################## v '
+
+Public Function ToStr() As String
+    ToStr = m_PFN
+End Function
+
 Public Sub OpenFileExplorer()
     Shell "Explorer.exe " & Me.Path, vbNormalFocus
 End Sub
+
 '#If VBA7 Then
 Public Function Start(Optional ByVal cmd As String = "", Optional ByVal WindowStyle As VbAppWinStyle = vbNormalFocus) As Long
-try:     On Error GoTo Catch
+Try:     On Error GoTo Catch
     'startet ohne zu warten = asynchron
     Dim ret As Long
     If Me.FileName = "" Then
-        Dim P As PathFileName: Set P = Me
-        Do While Not P Is Nothing
-            If P.PathExists Then Exit Do
+        Dim p As PathFileName: Set p = Me
+        Do While Not p Is Nothing
+            If p.PathExists Then Exit Do
             'If Not p.PathExists Then
-            Set P = P.PathUp
+            Set p = p.PathUp
         Loop
-        If Not P Is Nothing Then
-            ret = Shell("Explorer.exe " & P.Path, vbNormalFocus)
+        If Not p Is Nothing Then
+            ret = Shell("Explorer.exe " & p.Path, vbNormalFocus)
         End If
         Exit Function
     Else
@@ -508,9 +514,9 @@ try:     On Error GoTo Catch
             ret = Shell(cmd, WindowStyle) ' liefert die TaskID
         Else
             'ein Dokument
-            Dim hWnd As LongPtr
+            Dim hwnd As LongPtr
             'Debug.Print m_PFN
-            ret = ShellExecuteW(hWnd, StrPtr("Open"), StrPtr(Me.Quoted), StrPtr(cmd), StrPtr(Me.Path), WindowStyle)
+            ret = ShellExecuteW(hwnd, StrPtr("Open"), StrPtr(Me.Quoted), StrPtr(cmd), StrPtr(Me.Path), WindowStyle)
         End If
     End If
     Start = ret
@@ -520,7 +526,7 @@ Catch:
 End Function
     
 Public Function StartWait(Optional ByVal cmd As String = "", Optional ByVal WindowStyle As VbAppWinStyle = vbNormalFocus, Optional ByVal WorkDir As String = "") As Long
-try: On Error GoTo Catch
+Try: On Error GoTo Catch
     'startet und wartet = synchron
     'geht jetzt nur bei exe (oder bat?)
     Dim e As String: e = UCase(Me.Extension)
@@ -656,7 +662,7 @@ End Function
 'erzeugt es ein neues Verzeichnis im Laufwerks-Root oder im aktuellen Verzeichnis?
 '
 Public Function PathCreate(Optional ByVal sNewDir As String) As Boolean
-try: On Error GoTo Catch
+Try: On Error GoTo Catch
     'ein neues Verzeichnis mit Unterverzeichnissen anlegen
     If Len(sNewDir) = 0 Then sNewDir = Me.Path
     Call MakeValid(sNewDir)
@@ -713,7 +719,7 @@ End Function
 'End Function
 
 Public Function PathDelete(Optional ByVal sDelDir As String) As Boolean
-try: On Error GoTo Catch
+Try: On Error GoTo Catch
     If Len(sDelDir) = 0 Then
         sDelDir = Me.Path
         If Me.Exists() Then Exit Function
@@ -785,10 +791,10 @@ Public Function Exists() As Boolean
     Dim f As String: f = Me.FileName
     If Len(f) Then
     'If Me.IsFile Then
-        Exists = Not CBool(getAttr(m_PFN) And (vbDirectory Or vbVolume))
+        Exists = Not CBool(GetAttr(m_PFN) And (vbDirectory Or vbVolume))
     Else
-        Dim P As String: P = Me.Path
-        Exists = CBool(getAttr(P) And vbDirectory)
+        Dim p As String: p = Me.Path
+        Exists = CBool(GetAttr(p) And vbDirectory)
     End If
     On Error GoTo 0
 End Function
@@ -797,12 +803,12 @@ Public Function PathExists() As Boolean
     'checks only whether the path exists
     'Überprüft nur ob das Verzeichnis existiert
     On Error Resume Next
-    Dim P As String: P = Me.Path
+    Dim p As String: p = Me.Path
     'Extras->Optionen->Allgemein->Unterbrechen bei Fehlern->(*) Bei nicht verarbeiteten Fehlern
     'Laufzeitfehler 76 Pfad nicht gefunden
     'Runtime-Error  76 Path not found
     'just go ahead
-    PathExists = CBool(getAttr(P) And vbDirectory)
+    PathExists = CBool(GetAttr(p) And vbDirectory)
     'If Not IsInIDE Then
     '    PathExists = CBool(GetAttr(p) And vbDirectory)
     'End If
@@ -852,7 +858,7 @@ End Property
 Public Function CopyTo(newPathFileName As PathFileName, Optional bOverwrite As Boolean = True) As PathFileName
 'per default wird immer die Datei überschrieben => "bOverwrite As Boolean = True"
 'nur wenn bOverwrite extra mit False angegeben wird, wird nicht überschrieben
-try: On Error GoTo Catch
+Try: On Error GoTo Catch
     Dim newPFN As PathFileName
     If newPathFileName.IsPath Then
         Set newPFN = New_PathFileName(newPathFileName.Path & Me.FileName)
@@ -873,7 +879,7 @@ try: On Error GoTo Catch
     Set CopyTo = newPFN
     Exit Function
 Catch:
-    If Err.Number = 70 Or Err.Number = 53 Then
+    If Err.number = 70 Or Err.number = 53 Then
         'File access denied? give it another try one or more, MsgBox retry
         Set CopyTo = CopyRetryLoop(newPFN, True)
     Else
@@ -882,7 +888,7 @@ Catch:
 End Function
 
 Private Function CopyRetryLoop(newPathFileName As PathFileName, Optional bOverwrite As Boolean = True) As PathFileName
-try:  On Error GoTo Catch
+Try:  On Error GoTo Catch
     FileCopy m_PFN, newPathFileName.Value
     Set CopyRetryLoop = newPathFileName
     Exit Function
@@ -890,7 +896,7 @@ Catch:
     Dim rv As VbMsgBoxResult: rv = ErrHandler("CopyRetryLoop", m_PFN & vbCrLf & newPathFileName.Value, False, , , True)
     ' MessErrorRetry(Me, "CopyTo", m_PFN & vbCrLf & newPathFileName.Value)
     If rv = vbRetry Then
-        Resume try 'the user has the choice to stop it anytime
+        Resume Try 'the user has the choice to stop it anytime
     Else
         Set CopyRetryLoop = Nothing
         Exit Function
@@ -901,7 +907,7 @@ Public Function MoveTo(PFNdst As PathFileName) As PathFileName
     'move = nach Dst kopieren und Src löschen
     'Move = verschieben, im Quellordner ist die Datei weg
     'Copy = Kopieren,    im Quellordner ist die Datei noch da
-try: On Error GoTo Catch
+Try: On Error GoTo Catch
     Set MoveTo = Me.CopyTo(PFNdst)
     If MoveTo Is Nothing Then Exit Function
     Me.Delete
@@ -912,7 +918,7 @@ End Function
 
 Public Function Delete(Optional ByVal aPFN As String = vbNullString) As Boolean
 'löscht nur was es auch gibt
-try: On Error GoTo Catch
+Try: On Error GoTo Catch
     If aPFN = vbNullString Then aPFN = m_PFN
     Kill aPFN
     Delete = True
@@ -997,7 +1003,7 @@ End Property
 Public Function OpenFile(Optional ByVal fm As EFileMode = EFileMode.FileMode_Random, _
                          Optional ByVal fa As EFileAccess = EFileAccess.FileAccess_ReadWrite, _
                          Optional ByVal fs As EFileShare = EFileShare.FileShare_None) As Integer
-try: On Error GoTo Catch
+Try: On Error GoTo Catch
     'aFMode = mFMode
     'aFAccess = mFAccess
     'aFShare = mFShare
@@ -1187,11 +1193,11 @@ try: On Error GoTo Catch
     OpenFile = m_FNr
     Exit Function
 Catch:
-    MsgBox "Error: " & CStr(Err.Number) & " in PFNStream::OOpen: " & Err.Description
+    MsgBox "Error: " & CStr(Err.number) & " in PFNStream::OOpen: " & Err.Description
 End Function
 
 Public Function ReadAllText() As String
-try: On Error GoTo Catch
+Try: On Error GoTo Catch
     If m_FNr = 0 Then OpenFile EFileMode.FileMode_Binary, EFileAccess.FileAccess_Read, EFileShare.FileShare_Shared  ' fmBinary_Read
     If m_FNr = 0 Then Exit Function
     Dim bom As EByteOrderMark: bom = ReadBOM
@@ -1357,7 +1363,7 @@ Public Function ReadLine() As String
 End Function
 
 Public Function WriteLine(aLine As String) As Boolean
-try: On Error GoTo Catch
+Try: On Error GoTo Catch
     If m_FNr = 0 Then
         Me.OpenFile EFileMode.FileMode_Output, EFileAccess.FileAccess_Write
     End If
@@ -1370,7 +1376,7 @@ Catch:
 End Function
 
 Public Function WriteLineW(ByVal aLine As String) As Boolean
-try: On Error GoTo Catch
+Try: On Error GoTo Catch
     If m_FNr = 0 Then
         Me.OpenFile EFileMode.FileMode_Binary, EFileAccess.FileAccess_Write
     End If
@@ -1393,7 +1399,7 @@ End Function
 
 Public Sub CloseFile()
     If m_FNr = 0 Then Exit Sub
-try: On Error GoTo Catch
+Try: On Error GoTo Catch
     Close m_FNr
     m_FNr = 0
     Exit Sub
@@ -1501,7 +1507,7 @@ End Function
 
 Public Function WriteStr(Value As String) As Boolean
     'Writes Ansi String
-try: On Error GoTo Catch
+Try: On Error GoTo Catch
     If m_FNr = 0 Then OpenFile EFileMode.FileMode_Binary ', FileAccess.FileAccess_Write
     Select Case m_FMode
     Case EFileMode.FileMode_Append
@@ -1547,7 +1553,7 @@ Public Sub WriteMem(ByVal pSrc As LongPtr, ByVal BytLen As Long)
 End Sub
 
 Public Sub ReadAllBuffer(Buffer() As Byte)
-try: On Error GoTo Catch
+Try: On Error GoTo Catch
     If m_FNr = 0 Then OpenFile EFileMode.FileMode_Binary, EFileAccess.FileAccess_ReadWrite
     ReDim Buffer(0 To LOF(m_FNr) - 1)
     Get m_FNr, , Buffer
@@ -1589,8 +1595,8 @@ Private Function Get_Drive(PFN_in As String) As String
     End If
     Get_Drive = s
 End Function
-Private Function Max(v1, v2)
-    If v1 > v2 Then Max = v1 Else Max = v2
+Private Function Max(V1, V2)
+    If V1 > V2 Then Max = V1 Else Max = V2
 End Function
 Private Sub Let_Drive(ByRef PFN_out As String, ByVal Value As String)
     'OM TODO: make valid Drive from given Value
@@ -1600,8 +1606,8 @@ End Sub
 
 Private Function Get_PathOnly(PFN_in As String) As String
     Dim d As String: d = Get_Drive(PFN_in)
-    Dim P As String: P = Get_Path(PFN_in)
-    If Len(P) Then Get_PathOnly = Mid$(P, Len(d) + 1)
+    Dim p As String: p = Get_Path(PFN_in)
+    If Len(p) Then Get_PathOnly = Mid$(p, Len(d) + 1)
 End Function
 Private Sub Let_PathOnly(ByRef PFN_out As String, ByVal Value As String)
     'OM TODO: make valid PathOnly from given Value
@@ -1668,8 +1674,8 @@ Private Sub Let_Extension(ByRef PFN_out As String, ByVal Value As String)
 End Sub
 
 Private Function Get_FileName(PFN_in As String) As String
-    Dim P As String: P = Get_Path(PFN_in)
-    Get_FileName = Mid$(PFN_in, Len(P) + 1)
+    Dim p As String: p = Get_Path(PFN_in)
+    Get_FileName = Mid$(PFN_in, Len(p) + 1)
 End Function
 Private Sub Let_FileName(ByRef PFN_out As String, ByVal Value As String)
     PFN_out = Get_Path(PFN_out) & Value
@@ -1794,10 +1800,10 @@ Private Function MakeValid(ByRef aStrPath As String) As Boolean
 'Dazu muss erstmal der String in ein parsbares format gebracht werden.
 
     'Nullen von hinten entfernen
-try: On Error GoTo Catch
+Try: On Error GoTo Catch
     aStrPath = Trim$(aStrPath)
-    Dim P As Long: P = InStr(1, aStrPath, vbNullChar)
-    If P <> 0 Then aStrPath = Left$(aStrPath, P - 1)
+    Dim p As Long: p = InStr(1, aStrPath, vbNullChar)
+    If p <> 0 Then aStrPath = Left$(aStrPath, p - 1)
     'und alle Zeichen entfernen die nicht hinein dürfen
     Dim i As Long
     Dim c As String, X As String: X = C_InvalidChars '"*?""<>|"

@@ -228,13 +228,13 @@ End Type
 '    Private Declare Function CreateStatusWindow Lib "comctl32" Alias "CreateStatusWindowA" (ByVal Style As Long, ByVal lpszText As LongPtr, ByVal hWndParent As LongPtr, ByVal wID As Long) As LongPtr
 '#End If
 
-Private Declare Function CreateStatusWindowW Lib "comctl32" (ByVal Style As Long, ByVal lpszText As LongPtr, ByVal hWndParent As LongPtr, ByVal wID As Long) As LongPtr
-Private Declare Function CreateWindowExW Lib "user32" (ByVal dwExStyle As Long, ByVal lpClassName As LongPtr, ByVal lpWindowName As LongPtr, ByVal dwStyle As Long, ByVal X As Long, ByVal Y As Long, ByVal nWidth As Long, ByVal nHeight As Long, ByVal hWndParent As LongPtr, ByVal hMenu As LongPtr, ByVal hInstance As LongPtr, ByRef lpParam As Any) As LongPtr
+Private Declare Function CreateStatusWindowW Lib "comctl32" (ByVal Style As Long, ByVal lpszText As LongPtr, ByVal hwndParent As LongPtr, ByVal wID As Long) As LongPtr
+Private Declare Function CreateWindowExW Lib "user32" (ByVal dwExStyle As Long, ByVal lpClassName As LongPtr, ByVal lpWindowName As LongPtr, ByVal dwStyle As Long, ByVal x As Long, ByVal y As Long, ByVal nWidth As Long, ByVal nHeight As Long, ByVal hwndParent As LongPtr, ByVal hMenu As LongPtr, ByVal hInstance As LongPtr, ByRef lpParam As Any) As LongPtr
 Private Declare Sub DrawStatusTextW Lib "comctl32" (ByVal hDC As LongPtr, lprc As WinApiRECT, ByVal pszText As LongPtr, uFlags As Long)
-Private Declare Function DestroyWindow Lib "user32" (ByVal hWnd As LongPtr) As Long
-Private Declare Function IsWindow Lib "user32" (ByVal hWnd As LongPtr) As Long
-Private Declare Function MoveWindow Lib "user32" (ByVal hWnd As LongPtr, ByVal X As Long, ByVal Y As Long, ByVal nWidth As Long, ByVal nHeight As Long, ByVal bRepaint As Long) As Long
-Private Declare Function SendMessageW Lib "user32" (ByVal hWnd As LongPtr, ByVal wMsg As Long, wParam As Any, lParam As Any) As LongPtr
+Private Declare Function DestroyWindow Lib "user32" (ByVal hwnd As LongPtr) As Long
+Private Declare Function IsWindow Lib "user32" (ByVal hwnd As LongPtr) As Long
+Private Declare Function MoveWindow Lib "user32" (ByVal hwnd As LongPtr, ByVal x As Long, ByVal y As Long, ByVal nWidth As Long, ByVal nHeight As Long, ByVal bRepaint As Long) As Long
+Private Declare Function SendMessageW Lib "user32" (ByVal hwnd As LongPtr, ByVal wMsg As Long, wParam As Any, lParam As Any) As LongPtr
 
 Private Declare Function lstrlenW Lib "kernel32.dll" (ByVal lpString As LongPtr) As Long
 Private Declare Function lstrcpynW Lib "kernel32.dll" (ByVal lpString1 As LongPtr, ByVal lpString2 As LongPtr, ByVal iMaxLength As Long) As Long
@@ -242,8 +242,8 @@ Private Declare Function lstrcpynW Lib "kernel32.dll" (ByVal lpString1 As LongPt
 'The data type for lpRect was changed from "As RECT" to
 '"As Any" to allow a null pointer to be passed (i.e. ByRef 0)
 'BTW the RECT structure is declared in MStatusDefs
-Private Declare Function InvalidateRect Lib "user32" (ByVal hWnd As Long, lpRect As Any, ByVal bErase As Long) As Long
-Private Declare Function GetWindowRect Lib "user32" (ByVal hWnd As Long, lpRect As WinApiRECT) As Long
+Private Declare Function InvalidateRect Lib "user32" (ByVal hwnd As Long, lpRect As Any, ByVal bErase As Long) As Long
+Private Declare Function GetWindowRect Lib "user32" (ByVal hwnd As Long, lpRect As WinApiRECT) As Long
 
 Private Type StatusBarPart
     Alignment   As ESBPartAlignment
@@ -363,13 +363,18 @@ Friend Sub New_(Owner As PictureBox) ', Parts() As Long)
 '        hinst,                   // handle to application instance
 '        NULL);                   // no window creation data
     
-    m_Handle = CreateWindowExW(0, ByVal StrPtr(STATUSCLASSNAME), ByVal StrPtr(txt), m_Style, extStyle, 0, 0, 0, mOwner.hWnd, ByVal 0, App.hInstance, ByVal 0)
+    m_Handle = CreateWindowExW(0, ByVal StrPtr(STATUSCLASSNAME), ByVal StrPtr(txt), m_Style, extStyle, 0, 0, 0, mOwner.hwnd, ByVal 0, App.hInstance, ByVal 0)
     
     'Dim minh As Long: minh = mOwner.ScaleHeight '/ 3
     'SendMessageW m_Handle, SB_SETMINHEIGHT, ByVal minh, ByVal 0
     'SendMessageW m_Handle, WM_SIZE, 0, ByVal 0
     mOwner_Resize
 End Sub
+
+'Copy To MNew
+'Public Function StatusBar(Owner As PictureBox) As StatusBar
+'    Set StatusBar = New StatusBar: StatusBar.New_ Owner
+'End Function
 
 Private Sub mOwner_Resize()
     Me.MinHeight = mOwner.ScaleHeight
@@ -443,7 +448,7 @@ Public Sub Resize(Optional ByVal SetDefaultPartWidth As Boolean = False)
     Dim W As Single, c As Long: c = u + 1
     Dim dpw As Single: dpw = scw / c
     ReDim tmpParts(0 To u) As Long
-    Dim l As Long
+    Dim L As Long
     For i = 0 To u
         If i = u Then
             m_PartWidth(i) = -1
@@ -459,8 +464,8 @@ Public Sub Resize(Optional ByVal SetDefaultPartWidth As Boolean = False)
         If W < 0 Then
             tmpParts(i) = -1
         Else
-            l = l + W
-            tmpParts(i) = l
+            L = L + W
+            tmpParts(i) = L
         End If
     Next
     SendMessageW m_Handle, SB_SETPARTS, ByVal c, tmpParts(0)
@@ -510,12 +515,12 @@ Public Function ESBPartBevel_ToStr(ByVal e As ESBPartBevel) As String
 End Function
 
 Public Property Get Part_Text(ByVal Index As Byte) As String
-    Dim l As Long: l = Part_TextLen(Index)
+    Dim L As Long: L = Part_TextLen(Index)
     'Dim Value As String: Value = Space(L) & vbNullChar
     'm_tmpStr = Space(L) & vbNullChar & vbNullChar 'tmpStr is a class-member
     'L = SendMessageW(m_Handle, SB_GETTEXTW, ByVal Index, ByVal StrPtr(Value))
     Dim pBuffer As LongPtr: pBuffer = GetBufferPtr
-    l = SendMessageW(m_Handle, SB_GETTEXTW, ByVal Index, ByVal pBuffer) 'StrPtr(m_tmpStr))
+    L = SendMessageW(m_Handle, SB_GETTEXTW, ByVal Index, ByVal pBuffer) 'StrPtr(m_tmpStr))
     'Part_Text = Left(m_tmpStr, L)
     Part_Text = GetStringFromBuffer '(l)
 End Property
@@ -624,12 +629,12 @@ Private Function GetStringFromBuffer() As String 'ByVal bufferlength As Long) As
     'RtlMoveMemory ByVal StrPtr(s), ByVal m_pTmpBuffer, bufferlength * sizeof_WCHAR
     'GetStringFromBuffer = Left(m_tmpBuffer, bufferlength)
     'GetStringFromBuffer = s
-    Dim l As Long: l = lstrlenW(m_pTmpBuffer)
+    Dim L As Long: L = lstrlenW(m_pTmpBuffer)
     'MsgBox l
-    Dim s As String: s = String(l, vbNullChar)
-    lstrcpynW StrPtr(s), ByVal m_pTmpBuffer, l
-    RtlMoveMemory ByVal StrPtr(s), ByVal m_pTmpBuffer, l
-    GetStringFromBuffer = Left(s, l)
+    Dim s As String: s = String(L, vbNullChar)
+    lstrcpynW StrPtr(s), ByVal m_pTmpBuffer, L
+    RtlMoveMemory ByVal StrPtr(s), ByVal m_pTmpBuffer, L
+    GetStringFromBuffer = Left(s, L)
 End Function
     
 
