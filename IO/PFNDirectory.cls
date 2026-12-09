@@ -112,6 +112,19 @@ Friend Sub New_(aRoot As PFNDirectory, Name As String)
     Set m_Root = aRoot:       m_Name = Name
 End Sub
 
+Public Sub NewC(other As PFNDirectory)
+    With other
+        m_Name = .Name
+        If Not .Root Is Nothing Then Set m_Root = .Root.Clone
+        If Not .Directories Is Nothing Then Set m_Dirs = .Directories.Clone
+        If Not .Files Is Nothing Then Set m_Files = .Files.Clone
+    End With
+End Sub
+
+Public Function Clone() As PFNDirectory
+    Set Clone = New PFNDirectory: Clone.NewC Me
+End Function
+
 'copy to MNew
 'Public Function PFNDirectory(aRoot As PFNDirectory, Name As String) As PFNDirectory
 '    Set PFNDirectory = New PFNDirectory: PFNDirectory.New_ aRoot, Name
@@ -214,9 +227,9 @@ Public Function Filter(ByVal PipeSepExts As String, Optional ByVal AllSubDirs As
     Next
 End Function
 
-Public Property Get PathFileName(ByVal Index As Long) As PathFileName
-    If Index < 0 Or m_Files.Count - 1 < Index Then Exit Property
-    Set PathFileName = m_Files.Item(Index)
+Public Property Get PathFileName(ByVal index As Long) As PathFileName
+    If index < 0 Or m_Files.Count - 1 < index Then Exit Property
+    Set PathFileName = m_Files.Item(index)
     If Not PathFileName.PathExists Then
         Set PathFileName = MNew.PathFileName(Me.ToStr, PathFileName.FileName, , True)
     End If
