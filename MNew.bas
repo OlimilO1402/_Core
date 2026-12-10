@@ -146,17 +146,17 @@ Public Function Boden(ByVal Name As String, ByVal Homogenbereich As String, ByVa
     Set Boden = New Boden: Boden.New_ Name, Homogenbereich, Hauptbestandteil, Nebenbestandteil, NebenAnteil, Konsistenz, Stufung, phi_k_deg, alp_deg, bet_deg, del_deg, c_k, cu_k, Es_k, gam, gam_ua, k_wasser, ks_bettung, qc_spitzendruck, EModul, GModul, KModul, Nue, Dichte
 End Function
 
-Public Function Building(ByVal Name As String, ByVal gps As String) As Building
-    Set Building = New Building: Building.New_ Name, gps
-End Function
+'Public Function Building(ByVal Name As String, ByVal gps As String) As Building
+'    Set Building = New Building: Building.New_ Name, gps
+'End Function
 
-Public Function CalcController(aView As CalcView, aModel As CalcModel) As CalcController
-    Set CalcController = New CalcController: CalcController.New_ aView, aModel
-End Function
+'Public Function CalcController(aView As CalcView, aModel As CalcModel) As CalcController
+'    Set CalcController = New CalcController: CalcController.New_ aView, aModel
+'End Function
 
-Public Function CalcListener(aCC As CalcController) As CalcListener
-    Set CalcListener = New CalcListener: CalcListener.New_ aCC
-End Function
+'Public Function CalcListener(aCC As CalcController) As CalcListener
+'    Set CalcListener = New CalcListener: CalcListener.New_ aCC
+'End Function
 
 Public Function Calendar(ByVal ThisYear As CalendarYear, Optional ByVal LastYear As CalendarYear = Nothing, _
                                                          Optional ByVal NextYear As CalendarYear = Nothing) As Calendar
@@ -185,25 +185,25 @@ Public Function CalendarYear(ByVal Year As Integer, Optional ByVal StartMonth As
     Set CalendarYear = New CalendarYear: CalendarYear.New_ Year, StartMonth, EndMonth
 End Function
 
-Public Function CBElement(aCBFormat As ClipboardFormat, BytArr() As Byte) As CBElement
-    Set CBElement = New CBElement: CBElement.New_ aCBFormat, BytArr
-End Function
+'Public Function CBElement(aCBFormat As ClipboardFormat, BytArr() As Byte) As CBElement
+'    Set CBElement = New CBElement: CBElement.New_ aCBFormat, BytArr
+'End Function
 
 Public Function CCollection(ByVal IsHashed As Boolean, Optional Col As Collection = Nothing, Optional Name As String = "", Optional ByVal OptionBaseLBound As Long = 1) As CCollection
     Set CCollection = New CCollection: CCollection.New_ IsHashed, Col, Name, OptionBaseLBound
 End Function
 
-Public Sub CDeserialize(aBR As BinaryReader, aObj As ISerializable, Optional ByVal aOffSet As Long)
-    Call aObj.Deserialize(aBR, aOffSet)
-End Sub
+'Public Sub CDeserialize(aBR As BinaryReader, aObj As ISerializable, Optional ByVal aOffSet As Long)
+'    Call aObj.Deserialize(aBR, aOffSet)
+'End Sub
 
 Public Function CholeskyDecomposition(Value As Matrix) As CholeskyDecomposition
     Set CholeskyDecomposition = New CholeskyDecomposition: CholeskyDecomposition.New_ Value
 End Function
 
-Public Function City(ByVal Name As String, ByVal PostalCode As String) As City
-    Set City = New City: City.New_ Name, PostalCode
-End Function
+'Public Function City(ByVal Name As String, ByVal PostalCode As String) As City
+'    Set City = New City: City.New_ Name, PostalCode
+'End Function
 
 Public Function CMatOp(ByVal p As Long, s As String, Optional ByVal nk As Byte) As CMatOp
     Set CMatOp = New CMatOp: CMatOp.New_ p, s, nk

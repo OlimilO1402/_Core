@@ -152,10 +152,11 @@ End Sub
 'End Function
 
 '
-Friend Sub NewC(Other As List, Optional ByVal deep As Boolean = False)
+Friend Sub NewC(other As List, Optional ByVal deep As Boolean = False)
     'copy-c'tor will be called by function Clone
-    Erase m_Arr
-    With Other
+Try: On Error GoTo Catch
+    If IsArray(m_Arr) Then Erase m_Arr
+    With other
         m_DataType = .DataType
         m_IsHashed = .IsHashed
         Dim i As Long, obj As Object
@@ -172,9 +173,12 @@ Friend Sub NewC(Other As List, Optional ByVal deep As Boolean = False)
         End If
         'Me.New_ .DataType, Other, .IsHashed
     End With
+    Exit Sub
+Catch:
+    ErrHandler "NewC"
 End Sub
 
-Public Sub Balance(Other As List)
+Public Sub Balance(other As List)
     'die Listen abgleichen
     'd.h. diese Liste so machen like the Other List
     'wenn hashed dann mit dem jeweiligen Key der Objekte in the Other List
@@ -376,11 +380,11 @@ Private Function KeyFromVar(aVar) As String
     'End If
     KeyFromVar = k
 End Function
-Private Function HashAddKey(aKey As String, Index As Long) As Boolean
+Private Function HashAddKey(aKey As String, index As Long) As Boolean
     If Len(aKey) Then
         If ContainsKey(aKey) Then Exit Function
         'den Index mit dem Key integrieren?
-        m_HashI.Add aKey & vbNullChar & CStr(Index), aKey
+        m_HashI.Add aKey & vbNullChar & CStr(index), aKey
     End If
     HashAddKey = True
 End Function
@@ -446,16 +450,16 @@ Public Sub AddRange(aArr) 'As List
             'für String
             If VarType(aArr) = vbString Then
                 Dim bl As Long: bl = LenB(aArr)
-                Dim L As Long: L = bl / 2
+                Dim l As Long: l = bl / 2
                 If m_IsHashed Then
-                    For i = 1 To L
+                    For i = 1 To l
                         Me.Add AscW(Mid$(aArr, i, 1))
                     Next
                 Else
-                    EnsureCapacity m_Count + L
+                    EnsureCapacity m_Count + l
                     Dim pDst As Long: pDst = DataPtrI(m_Count)
                     RtlMoveMemory ByVal pDst, ByVal StrPtr(aArr), bl
-                    m_Count = m_Count + L
+                    m_Count = m_Count + l
                 End If
             End If
         ElseIf m_DataType = vbUserDefinedType Then
@@ -605,47 +609,47 @@ Public Property Get IsHashed() As Boolean
     IsHashed = m_IsHashed
 End Property
 
-Public Property Let Item(ByVal Index As Long, aVar)
-    If m_Count <= Index Then Exit Property
+Public Property Let Item(ByVal index As Long, aVar)
+    If m_Count <= index Then Exit Property
     Select Case m_DataType
-    Case vbObject:  m_Arr(Index).Parse aVar '<- class must have function Parse
-    Case vbVariant: Select Case VarType(m_Arr(Index))
-                    Case vbObject: m_Arr(Index).Parse aVar
-                    Case Else:     m_Arr(Index) = aVar
+    Case vbObject:  m_Arr(index).Parse aVar '<- class must have function Parse
+    Case vbVariant: Select Case VarType(m_Arr(index))
+                    Case vbObject: m_Arr(index).Parse aVar
+                    Case Else:     m_Arr(index) = aVar
                     End Select
-    Case Else:      m_Arr(Index) = aVar
+    Case Else:      m_Arr(index) = aVar
     End Select
 End Property
 
-Public Property Set Item(ByVal Index As Long, aVar)
-    If m_Count <= Index Then Exit Property
-    Set m_Arr(Index) = aVar
+Public Property Set Item(ByVal index As Long, aVar)
+    If m_Count <= index Then Exit Property
+    Set m_Arr(index) = aVar
 End Property
 
-Public Property Get Item(ByVal Index As Long)
+Public Property Get Item(ByVal index As Long)
 Attribute Item.VB_UserMemId = 0
     'Standard-Property
     'gibt ein Element am angegebenen Index zurück
-    If m_Count <= Index Then Exit Property
+    If m_Count <= index Then Exit Property
     Select Case m_DataType
-    Case vbObject:  Set Item = m_Arr(Index)
+    Case vbObject:  Set Item = m_Arr(index)
     'Case vbUserDefinedType: -> Case Else
-    Case vbVariant: If IsObject(m_Arr(Index)) Then Set Item = m_Arr(Index) Else Item = m_Arr(Index)
-    Case Else:      Item = m_Arr(Index)
+    Case vbVariant: If IsObject(m_Arr(index)) Then Set Item = m_Arr(index) Else Item = m_Arr(index)
+    Case Else:      Item = m_Arr(index)
     End Select
 End Property
 
-Public Property Get ItemToStr(ByVal Index As Long) As String
-    If m_Count <= Index Then Exit Property
+Public Property Get ItemToStr(ByVal index As Long) As String
+    If m_Count <= index Then Exit Property
     Dim s As String
     Select Case m_DataType
-    Case vbObject:  s = m_Arr(Index).ToStr
+    Case vbObject:  s = m_Arr(index).ToStr
     Case vbUserDefinedType
-    Case vbVariant: Select Case VarType(m_Arr(Index))
-                    Case vbObject: s = m_Arr(Index).ToStr
-                    Case Else:     s = m_Arr(Index)
+    Case vbVariant: Select Case VarType(m_Arr(index))
+                    Case vbObject: s = m_Arr(index).ToStr
+                    Case Else:     s = m_Arr(index)
                     End Select
-    Case Else:      s = m_Arr(Index)
+    Case Else:      s = m_Arr(index)
     End Select
     ItemToStr = s
 End Property
@@ -770,24 +774,24 @@ End Property
 '        End If
 '    End If
 
-Private Property Get Key(ByVal Index As Long) As String
+Private Property Get Key(ByVal index As Long) As String
     Dim k As String
     If m_IsHashed Then
         Select Case m_DataType
         Case vbObject
-            k = m_Arr(Index).Key ' <-- Class must have property Key
+            k = m_Arr(index).Key ' <-- Class must have property Key
         Case vbUserDefinedType
-            k = m_Arr(Index).Key ' <-- Type  must have property Key
+            k = m_Arr(index).Key ' <-- Type  must have property Key
         Case Else
-            k = CStr(m_Arr(Index))
+            k = CStr(m_Arr(index))
         End Select
         'm_HashI.Add Item, Key
         Key = k 'm_HashI(k)
     Else
         ' All objects must have property Key
         Select Case m_DataType
-        Case vbObject: Key = m_Arr(Index).Key
-        Case Else:     Key = m_Arr(Index)
+        Case vbObject: Key = m_Arr(index).Key
+        Case Else:     Key = m_Arr(index)
         End Select
     End If
 End Property
@@ -852,8 +856,8 @@ Public Property Get DataPtr() As Long
     RtlMoveMemory DataPtr, ByVal SAPtr + 12, 4
 End Property
 
-Private Property Get DataPtrI(ByVal Index As Long) As Long
-    DataPtrI = DataPtr + Index * m_bytLen
+Private Property Get DataPtrI(ByVal index As Long) As Long
+    DataPtrI = DataPtr + index * m_bytLen
 End Property
 
 Public Property Get ByteLength() As Long
@@ -932,25 +936,25 @@ Public Function QDequeue()
 End Function
 
 'sodale jetzt noch ein Insert dann is die reine List.Generic-Klasse ohne LINQ fertig
-Public Sub Insert(ByVal Index As Long, aVar)
+Public Sub Insert(ByVal index As Long, aVar)
     If m_IsHashed Then
         'zuerst überprüfen ob schon ein ELement da ist
         If ContainsKey(KeyFromVar(aVar)) Then Exit Sub
     End If
     'If Index < 0 Then Exit Sub
     'If m_Count <= Index Then Exit Sub
-    If Not (0 <= Index And Index <= m_Count) Then Exit Sub
-    If Index = m_Count Then Me.Add aVar: Exit Sub
+    If Not (0 <= index And index <= m_Count) Then Exit Sub
+    If index = m_Count Then Me.Add aVar: Exit Sub
     Grow
-    Dim pSrc As Long: pSrc = DataPtrI(Index) ' VarPtr(m_Arr(Index)) 'pSrc - m_bytLen
+    Dim pSrc As Long: pSrc = DataPtrI(index) ' VarPtr(m_Arr(Index)) 'pSrc - m_bytLen
     Dim pDst As Long: pDst = pSrc + m_bytLen 'VarPtr(m_Arr(Index + 1))
-    Dim BLen As Long: BLen = m_bytLen * (m_Count - Index)
+    Dim BLen As Long: BLen = m_bytLen * (m_Count - index)
     RtlMoveMemory ByVal pDst, ByVal pSrc, BLen
     RtlZeroMemory ByVal pSrc, m_bytLen
     If m_DataType = vbObject Then
-        Set m_Arr(Index) = aVar
+        Set m_Arr(index) = aVar
     Else
-        m_Arr(Index) = aVar
+        m_Arr(index) = aVar
     End If
     m_Count = m_Count + 1
     m_Version = m_Version + CDec(1)
@@ -960,23 +964,23 @@ Public Sub Insert(ByVal Index As Long, aVar)
 End Sub
 
 'dann kommt noch LINQ dran
-Public Sub Remove(ByVal Index As Long)
+Public Sub Remove(ByVal index As Long)
     ' entfernt das Objekt am angegebenen Index
-    If Index < 0 Then Exit Sub
-    If m_Count <= Index Then Exit Sub
-    If Index = m_Count - 1 Then RemoveLast: Exit Sub
-    Dim pDst As Long: pDst = DataPtrI(Index) ' VarPtr(m_Arr(Index)) 'pSrc - m_bytLen
+    If index < 0 Then Exit Sub
+    If m_Count <= index Then Exit Sub
+    If index = m_Count - 1 Then RemoveLast: Exit Sub
+    Dim pDst As Long: pDst = DataPtrI(index) ' VarPtr(m_Arr(Index)) 'pSrc - m_bytLen
     Dim pSrc As Long: pSrc = pDst + m_bytLen 'VarPtr(m_Arr(Index + 1))
-    Dim BLen As Long: BLen = m_bytLen * (m_Count - Index)
+    Dim BLen As Long: BLen = m_bytLen * (m_Count - index)
     'm_bytLen
     If m_DataType = vbObject Then
         'jetzt alle Elemente vom Ort Index+1 der Länge m_Count-Index
-        Set m_Arr(Index) = Nothing
+        Set m_Arr(index) = Nothing
         'vielleicht auch Nullen mit RtlZeroMemory?
         'RtlZeroMemory ByVal pDst, m_bytLen
         'RtlMoveMemory ByVal pDst, ByVal pSrc, BLen
     ElseIf m_DataType = vbString Then
-        m_Arr(Index) = vbNullString
+        m_Arr(index) = vbNullString
         'RtlZeroMemory ByVal pDst, m_bytLen
     End If
     RtlZeroMemory ByVal pDst, m_bytLen
@@ -1659,8 +1663,8 @@ End Function
 Public Function SingleOrDefault()
     '
 End Function
-Public Function ElementAt(ByVal Index As Long)
-    Dim i As Long: i = Index
+Public Function ElementAt(ByVal index As Long)
+    Dim i As Long: i = index
     Select Case m_DataType
     Case vbObject:  Set First = m_Arr(i)
     Case vbVariant: If VarType(m_Arr(i)) = vbObject Then Set First = m_Arr(i) Else First = m_Arr(i)
@@ -2053,7 +2057,7 @@ Private Function CCollection_IndexFromObject(obj As Object) As Long
     '
 End Function
 
-Private Sub CCollection_Insert(ByVal Index As Long, ValueOrObj As Variant)
+Private Sub CCollection_Insert(ByVal index As Long, ValueOrObj As Variant)
     '
 End Sub
 
