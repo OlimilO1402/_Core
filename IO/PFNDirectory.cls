@@ -116,13 +116,14 @@ Public Sub NewC(other As PFNDirectory)
     With other
         m_Name = .Name
         If Not .Root Is Nothing Then Set m_Root = .Root.Clone
-        If Not .Directories Is Nothing Then Set m_Dirs = .Directories.Clone
-        If Not .Files Is Nothing Then Set m_Files = .Files.Clone
+        If Not .Directories Is Nothing Then Set m_Dirs = .Directories.Clone(True)
+        If Not .Files Is Nothing Then Set m_Files = .Files.Clone(True)
     End With
 End Sub
 
 Public Function Clone() As PFNDirectory
-    Set Clone = New PFNDirectory: Clone.NewC Me
+'Public Function Clone(Optional ByVal deep As Boolean = False) As PFNDirectory
+    Set Clone = New PFNDirectory: Clone.NewC Me ', True
 End Function
 
 'copy to MNew
