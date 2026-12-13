@@ -160,7 +160,7 @@ End Property
 Public Function ToStr() As String
     Dim s As String
     If Not m_Root Is Nothing Then s = m_Root.ToStr
-    ToStr = s & m_Name & "\"
+    ToStr = s & m_Name & IIf(Right(m_Name, 1) = "\", "", "\")
 End Function
 
 Public Function ToPFN() As PathFileName
