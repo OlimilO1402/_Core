@@ -28,6 +28,10 @@ Private Sub Class_Initialize()
     Set m_Col = New Collection
 End Sub
 
+Private Sub Class_Terminate()
+    '
+End Sub
+
 Friend Sub New_(IsHashed As Boolean, Optional Col As Collection = Nothing, Optional Name As String = "", Optional OptionBaseLBound As Long = 1)
     'works as a wrapper and extends existing VBA.Collection.
     'The default LBound aka Option Base of a VBA.Collection is 1, and so is here, but now you are free to define other LBound as well
@@ -40,30 +44,32 @@ End Sub
 '    Set CCollection = New CCollection: CCollection.New_ IsHashed, Col, Name, OptionBaseLBound
 'End Function
 
-Public Sub NewC(Other As CCollection, Optional deep As Boolean = False, Optional PreserveHashes As Boolean = False)
+Public Sub NewC(other As CCollection, Optional deep As Boolean = False, Optional ByVal PreserveHashes As Boolean = False)
+    'copy-c'tor will be called by function Clone
+Try: On Error GoTo Catch
     Dim i As Long, obj As Object
-    With Other
+    With other
         m_Name = .Name
         m_IsHashed = .IsHashed
-        m_LowB = .LLBound
+        m_LowB = .lLBound
         Set m_Col = New Collection
         If deep Then
             If PreserveHashes Then
-                Dim key As String
-                For i = .LLBound To .UUBound
+                Dim Key As String
+                For i = .lLBound To .UUBound
                     Set obj = .Item(i + m_LowB)
-                    key = obj.key
+                    Key = obj.Key
                     Set obj = obj.Clone(deep, PreserveHashes)
-                    m_Col.Add obj, key
+                    m_Col.Add obj, Key
                 Next
             Else
-                For i = .LLBound To .UUBound
+                For i = .lLBound To .UUBound
                     Set obj = .Item(i + m_LowB)
                     m_Col.Add obj.Clone(deep)
                 Next
             End If
         Else
-            For i = .LLBound To .UUBound
+            For i = .lLBound To .UUBound
                 Set obj = .Item(i + m_LowB)
                 m_Col.Add obj
             Next
@@ -76,8 +82,8 @@ Public Function Clone(Optional deep As Boolean = False) As CCollection
     Set Clone = New CCollection: Clone.NewC Me, deep
 End Function
 
-Public Function Compare(Other As CCollection) As Long
-    Compare = StrComp(Me.Name, Other.Name, vbBinaryCompare)
+Public Function Compare(other As CCollection) As Long
+    Compare = StrComp(Me.Name, other.Name, vbBinaryCompare)
 End Function
 
 Public Property Get Name() As String
@@ -95,11 +101,11 @@ Public Function Find(Text As String) As CCollection
     Next
 End Function
 
-Public Function Equals(Other As CCollection) As Boolean
-    If Not Other.Count = Me.Count Then Exit Function
+Public Function Equals(other As CCollection) As Boolean
+    If Not other.Count = Me.Count Then Exit Function
     Dim i As Long
     For i = 1 To m_Col.Count
-        If m_Col.Item(i) <> Other.Item(i) Then Exit Function
+        If m_Col.Item(i) <> other.Item(i) Then Exit Function
     Next
     Equals = True
 End Function
@@ -109,8 +115,8 @@ Public Property Get Ptr()
     Ptr = ObjPtr(Me)
 End Property
 
-Public Property Get key() As String
-    If Len(m_Name) Then key = Me.Name Else key = Me.Ptr
+Public Property Get Key() As String
+    If Len(m_Name) Then Key = Me.Name Else Key = Me.Ptr
 End Property
 
 Public Property Get DataType() As VbVarType
@@ -144,15 +150,15 @@ Private Function DataType_ToStr(ByVal vt As VbVarType) As String
     DataType_ToStr = s
 End Function
 
-Public Function Add(Item, Optional key, Optional Before, Optional After)
+Public Function Add(Item, Optional Key, Optional Before, Optional After)
     If IsObject(Item) Then
         Dim obj As Object: Set obj = Item
         Set Add = obj
         If m_IsHashed Then
-            If IsMissing(key) Then key = obj.key
+            If IsMissing(Key) Then Key = obj.Key
         End If
     End If
-    If IsMissing(key) Then
+    If IsMissing(Key) Then
         If IsMissing(Before) Then
             If IsMissing(After) Then
                 m_Col.Add Item
@@ -165,12 +171,12 @@ Public Function Add(Item, Optional key, Optional Before, Optional After)
     Else
         If IsMissing(Before) Then
             If IsMissing(After) Then
-                m_Col.Add Item, key
+                m_Col.Add Item, Key
             Else
-                m_Col.Add Item, key, , After
+                m_Col.Add Item, Key, , After
             End If
         Else
-            m_Col.Add Item, key, Before
+            m_Col.Add Item, Key, Before
         End If
     End If
     IncVersion
@@ -178,24 +184,24 @@ End Function
 
 Public Function AddKey(obj As Object) As Object
     ' the object needs to have a Public Function/PropertyGet Key As String
-    Set AddKey = obj: m_Col.Add obj, obj.key
+    Set AddKey = obj: m_Col.Add obj, obj.Key
     IncVersion
 End Function
 
 Public Function AddOrGet(obj As Object) As Object
-    Dim key As String: key = obj.key ' the object needs to have a Public Function/PropertyGet Key As String
-    If Me.Contains(key) Then
-        Set AddOrGet = m_Col.Item(key)
+    Dim Key As String: Key = obj.Key ' the object needs to have a Public Function/PropertyGet Key As String
+    If Me.Contains(Key) Then
+        Set AddOrGet = m_Col.Item(Key)
     Else
         Set AddOrGet = obj
-        m_Col.Add obj, key
+        m_Col.Add obj, Key
         m_Version = m_Version + CDec(1)
     End If
 End Function
 
-Public Function TryAddObject(obj As Object, ByVal key As String) As Boolean
+Public Function TryAddObject(obj As Object, ByVal Key As String) As Boolean
 Try: On Error GoTo Catch
-    m_Col.Add obj, key
+    m_Col.Add obj, Key
     TryAddObject = True
     IncVersion
 Catch: On Error GoTo 0
@@ -225,13 +231,13 @@ Attribute NewEnum.VB_UserMemId = -4
     Set NewEnum = m_Col.[_NewEnum]
 End Function
 
-Public Function Contains(ByVal key As String) As Boolean
+Public Function Contains(ByVal Key As String) As Boolean
     'for this function all credits go to the incredible www.vb-tec.de alias Jost Schwider
     'you can find the original version of the function "IsInCollection" here: https://vb-tec.de/collctns.htm
     On Error Resume Next
     '"Extras->Optionen->Allgemein->Unterbrechen bei Fehlern->Bei nicht verarbeiteten Fehlern"
-    If IsEmpty(m_Col(key)) Then: 'DoNothing
-    Contains = (Err.Number = 0)
+    If IsEmpty(m_Col(Key)) Then: 'DoNothing
+    Contains = (Err.number = 0)
     On Error GoTo 0
 End Function
 
@@ -243,8 +249,8 @@ Private Function GetIndex(ByVal i As Long) As Long
     GetIndex = i - m_LowB
 End Function
 
-Public Property Get LLBound() As Long
-    LLBound = 1 + m_LowB
+Public Property Get lLBound() As Long
+    lLBound = 1 + m_LowB
 End Property
 
 Public Property Get UUBound() As Long
@@ -257,10 +263,10 @@ End Property
 'End Property
 
 Public Function IndexFromObject(obj As Object) As Long
-    Dim i As Long, V, o As Object
-    For Each V In m_Col
-        Set o = V
-        If o.key = obj.key Then
+    Dim i As Long, v, o As Object
+    For Each v In m_Col
+        Set o = v
+        If o.Key = obj.Key Then
             IndexFromObject = i
             Exit Function
         End If
@@ -272,12 +278,12 @@ Public Property Get IsHashed() As Boolean
     IsHashed = m_IsHashed
 End Property
 
-Public Sub Insert(ByVal Index As Long, ValueOrObj)
+Public Sub Insert(ByVal index As Long, ValueOrObj)
     'insert always means "Befor" the Index
     'you can insert before the first element to get a new first element
     'if you want to insert after the last element just use Add
-    Index = GetIndex(Index)
-    Me.Add ValueOrObj, , Index
+    index = GetIndex(index)
+    Me.Add ValueOrObj, , index
     'm_Col.Add ValueOrObj, , Index
     'm_Version = m_Version + CDec(1)
 End Sub
@@ -344,8 +350,8 @@ Public Sub MoveUpKey(ByVal i As Long)
     Dim i2 As Long: i2 = i - 1
     Dim Obj1 As Object: Set Obj1 = m_Col.Item(i1)
     Dim Obj2 As Object: Set Obj2 = m_Col.Item(i2)
-    Dim Key1 As String: Key1 = Obj1.key
-    Dim Key2 As String: Key2 = Obj2.key
+    Dim Key1 As String: Key1 = Obj1.Key
+    Dim Key2 As String: Key2 = Obj2.Key
     SwapItemsKey i1, Key1, i2, Key2
     IncVersion
 End Sub
@@ -365,8 +371,8 @@ Public Sub MoveDownKey(ByVal i As Long)
     Dim i2 As Long: i2 = i + 1
     Dim Obj1 As Object: Set Obj1 = m_Col.Item(i1)
     Dim Obj2 As Object: Set Obj2 = m_Col.Item(i2)
-    Dim Key1 As String: Key1 = Obj1.key
-    Dim Key2 As String: Key2 = Obj2.key
+    Dim Key1 As String: Key1 = Obj1.Key
+    Dim Key2 As String: Key2 = Obj2.Key
     SwapItemsKey i1, Key1, i2, Key2
     IncVersion
 End Sub
@@ -431,7 +437,7 @@ End Sub
 Public Sub ToListCtrl(ComboBoxOrListBox, Optional ByVal addEmptyLineFirst As Boolean = False, Optional ByVal doPtrToItemData As Boolean = False)
     Dim i As Long, c As Long: c = m_Col.Count: If c = 0 Then Exit Sub
     Dim vt As VbVarType: vt = VarType(m_Col.Item(1))
-    Dim V, obj As Object
+    Dim v, obj As Object
     With ComboBoxOrListBox
         If .ListCount Then .Clear
         If addEmptyLineFirst Then .AddItem vbNullString
@@ -455,8 +461,8 @@ Public Property Get ObjectFromListCtrl(ComboBoxOrListBox, ByRef i_out As Long) A
     Dim li As Long: li = ComboBoxOrListBox.ListIndex
     If i_out < 0 Then i_out = li
     If i_out < 0 Then Exit Property
-    Dim key As String: key = ComboBoxOrListBox.ItemData(i_out)
-    If Contains(key) Then Set ObjectFromListCtrl = m_Col.Item(key)
+    Dim Key As String: Key = ComboBoxOrListBox.ItemData(i_out)
+    If Contains(Key) Then Set ObjectFromListCtrl = m_Col.Item(Key)
 End Property
 
 Public Function ToStr(Optional ByVal isLong As Boolean = False) As String
@@ -466,13 +472,13 @@ Public Function ToStr(Optional ByVal isLong As Boolean = False) As String
 End Function
 
 Public Function Data_ToStr() As String 'Col As Collection) As String
-    Dim s As String, V, obj As Object
-    For Each V In m_Col
-        If IsObject(V) Then
-            Set obj = V
+    Dim s As String, v, obj As Object
+    For Each v In m_Col
+        If IsObject(v) Then
+            Set obj = v
             s = s & obj.ToStr & vbCrLf
         Else
-            s = s & CStr(V) & vbCrLf
+            s = s & CStr(v) & vbCrLf
         End If
     Next
     Data_ToStr = s
@@ -506,11 +512,11 @@ End Sub
     
 ' The recursive data-independent QuickSort for primitive data-variables
 Private Sub QuickSortVar(ByVal i1 As Long, ByVal i2 As Long)
-    Dim T As Long
+    Dim t As Long
     If i2 > i1 Then
-        T = DivideVar(i1, i2)
-        QuickSortVar i1, T - 1
-        QuickSortVar T + 1, i2
+        t = DivideVar(i1, i2)
+        QuickSortVar i1, t - 1
+        QuickSortVar t + 1, i2
     End If
 End Sub
 
@@ -552,11 +558,11 @@ End Sub
 
 ' The recursive data-independent QuickSort for strings
 Private Sub QuickSortStr(ByVal i1 As Long, ByVal i2 As Long)
-    Dim T As Long
+    Dim t As Long
     If i1 < i2 Then
-        T = DivideStr(i1, i2)
-        QuickSortStr i1, T - 1
-        QuickSortStr T + 1, i2
+        t = DivideStr(i1, i2)
+        QuickSortStr i1, t - 1
+        QuickSortStr t + 1, i2
     End If
 End Sub
 
@@ -600,11 +606,11 @@ End Sub
 
 ' The recursive data-independent QuickSort for objects
 Private Sub QuickSortObj(ByVal i1 As Long, ByVal i2 As Long)
-    Dim T As Long
+    Dim t As Long
     If i2 > i1 Then
-        T = DivideObj(i1, i2)
-        QuickSortObj i1, T - 1
-        QuickSortObj T + 1, i2
+        t = DivideObj(i1, i2)
+        QuickSortObj i1, t - 1
+        QuickSortObj t + 1, i2
     End If
 End Sub
 
@@ -643,8 +649,8 @@ Private Sub SwapObj(ByVal i1 As Long, ByVal i2 As Long)
     Dim Obj2 As Object: Set Obj2 = m_Col.Item(i2)
     If m_IsHashed Then
         
-        Dim Key1 As String: Key1 = Obj1.key
-        Dim Key2 As String: Key2 = Obj2.key
+        Dim Key1 As String: Key1 = Obj1.Key
+        Dim Key2 As String: Key2 = Obj2.Key
         Me.SwapItemsKey i1, Key1, i2, Key2
         
         m_Col.Remove Key2
@@ -673,5 +679,4 @@ End Sub
 '    m_Col.Remove Key1: m_Col.Add Obj1, Key1, i1
 '    m_Version = m_Version + CDec(1)
 'End Sub
-
 

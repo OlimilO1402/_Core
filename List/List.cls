@@ -91,7 +91,7 @@ Private m_Name     As String
 Private m_IsHashed As Boolean
 Private m_HashI    As Collection
 'for lambdas: CallByName(m_LambObj, m_LambFunc)
-Private m_LambObj   As Object
+Private m_LambObj  As Object
 Private m_LambFunc As String
 #If VBA7 Then
     Private Declare PtrSafe Sub RtlMoveMemory Lib "kernel32" (ByRef Dst As Any, ByRef src As Any, ByVal BytLen As Long)
@@ -151,21 +151,31 @@ End Sub
 '    Set List = New List: List.New_ Of_T, ArrColStrTypList, IsHashed, Capacity, GrowRate, GrowSize
 'End Function
 
-'
-Friend Sub NewC(other As List, Optional ByVal deep As Boolean = False)
+Friend Sub NewC(other As List, Optional ByVal deep As Boolean = False, Optional ByVal PreserveHashes As Boolean = False)
     'copy-c'tor will be called by function Clone
 Try: On Error GoTo Catch
-    If IsArray(m_Arr) Then Erase m_Arr
+    'If IsArray(m_Arr) Then Erase m_Arr
     With other
-        m_DataType = .DataType
-        m_IsHashed = .IsHashed
+        New_ .DataType, , .IsHashed, .Capacity, .GrowRate, .GrowSize
+        'm_DataType = .DataType
+        'm_IsHashed = .IsHashed
+        'm_Lbound = .lLBound
+        'm_ubound = .UUBound
         Dim i As Long, obj As Object
         If deep Then
-            'For i = .LLBound To .UUBound
-            For i = 0 To .Count - 1
-                Set obj = .Item(i)
-                Me.Add obj.Clone(deep)
-            Next
+            If m_IsHashed And PreserveHashes Then
+                'For i = .LLBound To .UUBound
+                For i = 0 To .Count - 1
+                    Set obj = .Item(i)
+                    Me.Add obj.Clone(deep)
+                Next
+            Else
+                'For i = .LLBound To .UUBound
+                For i = 0 To .Count - 1
+                    Set obj = .Item(i)
+                    Me.Add obj.Clone(deep)
+                Next
+            End If
         Else
             'For i = .LLBound To .UUBound
             For i = 0 To .Count - 1
@@ -592,14 +602,14 @@ Public Function GetEnumerator() 'As Variant ' 'As IUnknown
     GetEnumerator = m_Arr 'm_Arr() '.[_NewEnum]
 End Function
 
-Public Property Get LLBound() As Long
+Public Property Get lLBound() As Long
     'gibt den Lower Bound, die unterste Schranke, den kleinsten Index des internen Arrays zurück
-    If IsArray(m_Arr) Then LLBound = LBound(m_Arr)
+    If m_Count Then lLBound = LBound(m_Arr)
 End Property
 Public Property Get UUBound() As Long
     'ähnlich wie Capacity
     'gibt den Upper Bound, die oberste Schranke, den größten Index des internen Arrays zurück
-    If IsArray(m_Arr) Then UUBound = UBound(m_Arr)
+    If m_Count Then UUBound = UBound(m_Arr)
 End Property
 
 Public Property Get IsEmpty() As Boolean
