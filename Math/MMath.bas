@@ -641,8 +641,8 @@ Public Function GetPrime(ByVal Min As Long) As Long
     End If
     Dim i As Long
     Dim num2 As Long
-    For i = 0 To UBound(Primes)
-        num2 = Primes(i)
+    For i = 0 To UBound(PrimesX)
+        num2 = PrimesX(i)
         If (num2 >= Min) Then
             GetPrime = num2
             'Debug.Print "min: " & CStr(min) & " GetPrime 1 " & CStr(GetPrime)
@@ -651,7 +651,7 @@ Public Function GetPrime(ByVal Min As Long) As Long
     Next i
     Dim j As Long: j = (Min Or 1)
     Do While (j < &H7FFFFFFF)
-        If MMath.IsPrime(j) Then
+        If MMath.IsPrimeX(j) Then
             GetPrime = j
             'Debug.Print "min: " & CStr(min) & " GetPrime 2 " & CStr(GetPrime)
             Exit Function
@@ -737,10 +737,10 @@ Public Function IsPrimeX(ByVal number As Long) As Boolean
 End Function
 
 Public Sub InitPrimeX()
-   Call FillArray(PrimesX, 3, 7, 11, &H11, &H17, &H1D, &H25, &H2F, &H3B, &H47, &H59, &H6B, &H83, &HA3, &HC5, &HEF, _
-   &H125, &H161, &H1AF, &H209, &H277, &H2F9, &H397, &H44F, &H52F, &H63D, &H78B, &H91D, &HAF1, &HD2B, &HFD1, _
-   &H12FD, &H16CF, &H1B65, &H20E3, &H2777, &H2F6F, &H38FF, &H446F, &H521F, &H628D, &H7655, &H8E01, &HAA6B, _
-   &HCC89, &HF583, &H126A7, &H1619B, &H1A857, &H1FD3B, &H26315, &H2DD67, &H3701B, &H42023, &H4F361, &H5F0ED, _
+   Call FillArray(PrimesX, 3&, 7&, 11&, &H11&, &H17&, &H1D&, &H25&, &H2F&, &H3B&, &H47&, &H59&, &H6B&, &H83&, &HA3&, &HC5&, &HEF&, _
+   &H125&, &H161&, &H1AF&, &H209&, &H277&, &H2F9&, &H397&, &H44F&, &H52F&, &H63D&, &H78B&, &H91D&, &HAF1&, &HD2B&, &HFD1&, _
+   &H12FD&, &H16CF&, &H1B65&, &H20E3&, &H2777&, &H2F6F&, &H38FF&, &H446F&, &H521F&, &H628D&, &H7655&, &H8E01&, &HAA6B&, _
+   &HCC89&, &HF583&, &H126A7, &H1619B, &H1A857, &H1FD3B, &H26315, &H2DD67, &H3701B, &H42023, &H4F361, &H5F0ED, _
    &H72125, &H88E31, &HA443B, &HC51EB, &HEC8C1, &H11BDBF, &H154A3F, &H198C4F, &H1EA867, &H24CA19, &H2C25C1, _
    &H34FA1B, &H3F928F, &H4C4987, &H5B8B6F, &H6DDA89)
 End Sub
@@ -752,6 +752,35 @@ Private Sub FillArray(ByRef Arr() As Long, ParamArray params())
         Arr(i) = CLng(params(i))
     Next
 End Sub
+
+'Public Function GetPrime(ByVal Min As Long) As Long
+'    If (Min < 0) Then
+'        'Throw New ArgumentException(Environment.GetResourceString("Arg_HTCapacityOverflow"))
+'        MsgBox "Arg_HTCapacityOverflow"
+'        Exit Function
+'    End If
+'    Dim i As Long
+'    Dim num2 As Long
+'    For i = 0 To UBound(PrimesX)
+'        num2 = PrimesX(i)
+'        If (num2 >= Min) Then
+'            GetPrime = num2
+'            'Debug.Print "min: " & CStr(min) & " GetPrime 1 " & CStr(GetPrime)
+'            Exit Function
+'        End If
+'    Next i
+'    Dim j As Long: j = (Min Or 1)
+'    Do While (j < &H7FFFFFFF)
+'        If MMath.IsPrimeX(j) Then
+'            GetPrime = j
+'            'Debug.Print "min: " & CStr(min) & " GetPrime 2 " & CStr(GetPrime)
+'            Exit Function
+'        End If
+'        j = (j + 2)
+'    Loop
+'    'Return min
+'    GetPrime = Min
+'End Function
 
 Public Function NextPrime(ByVal number As Long) As Long
     'liefert zu einer Zahl die nächsthöhere positive Primzahl
@@ -1438,7 +1467,7 @@ Private Sub SubstituteCode(StoreHere() As Byte, CodeString As String, ByVal Addr
     ReDim StoreHere(Len(CodeString) \ 2 - 1)
     
     For i = 0 To Len(CodeString) \ 2 - 1
-        StoreHere(i) = Val("&H" & Mid$(CodeString, i * 2 + 1, 2))
+        StoreHere(i) = val("&H" & Mid$(CodeString, i * 2 + 1, 2))
     Next
     
     VirtualProtect ByVal AddressOfFunctionToReplace, 21, PAGE_EXECUTE_READWRITE, OldProtection
@@ -2019,13 +2048,13 @@ End Function
 
 Public Function PascalTriangle_ToStr(p() As Variant) As String
     Dim nrows As Long: nrows = UBound(p)
-    ReDim SA(1 To nrows) As String
-    SA(1) = "1"
-    SA(2) = "1 1"
+    ReDim sa(1 To nrows) As String
+    sa(1) = "1"
+    sa(2) = "1 1"
     '': s = "1" & vbCrLf & "1  1" & vbCrLf
     Dim i As Long, j As Long
     If nrows < 3 Then
-        PascalTriangle_ToStr = Join(SA, vbCrLf)
+        PascalTriangle_ToStr = Join(sa, vbCrLf)
         Exit Function
     End If
     Dim s As String
@@ -2034,9 +2063,9 @@ Public Function PascalTriangle_ToStr(p() As Variant) As String
         For j = 1 To i
             s = s & CStr(p(i)(j)) & IIf(j < nrows, " ", "")
         Next
-        SA(i) = s
+        sa(i) = s
     Next
-    PascalTriangle_ToStr = Join(SA, vbCrLf)
+    PascalTriangle_ToStr = Join(sa, vbCrLf)
 End Function
 '
 '                        1

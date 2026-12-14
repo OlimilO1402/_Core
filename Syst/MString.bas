@@ -82,6 +82,7 @@ End Enum
     Private Declare Sub CoTaskMemFree Lib "ole32" (ByVal pv As LongPtr)
     Private Declare Sub RtlMoveMemory Lib "kernel32" (ByRef pDst As Any, ByRef pSrc As Any, ByVal BytLen As Long)
 #End If
+
 Private Type TSingle
     Value As Single
 End Type
@@ -98,6 +99,12 @@ Private Type TLong2
     Lo As Long
     Hi As Long
 End Type
+
+Private Type TLngHiLo 'äh really?
+    Hi As Long
+    Lo As Long
+End Type
+
 Private Type TLong4
     Lo1 As Long
     Lo2 As Long
@@ -143,11 +150,15 @@ Private m_Start   As Long
 Private m_TextI   As String
 Private m_FindI   As String
 
+'is used for GetHashCode:
+Private str       As MPtr.TCharPointer
+Private strL      As MPtr.TLongPointer
 
 Public Function Init()
     If Not m_isInitialized Then
         m_VBOperators() = Split(" Or , Xor , And , + , - , * , / ", ",")
         CurrencySymbol = "€"
+        InitPointers 'used for GetHashCode
         m_isInitialized = True
     End If
 End Function
@@ -163,6 +174,16 @@ Public Function FormatMByte(CountElements As Long, vt As VbVarType) As String
     End Select
     FormatMByte = Format(CountElements * bpe / 1024 / 1024, "0.000") & " MByte"
 End Function
+
+Public Sub InitPointers()
+    MPtr.New_CharPointer str, ""
+    MPtr.New_LongPointer strL, 0 'will be used by GetHashCode only
+End Sub
+
+Public Sub DeleteStringPointers()
+    CharPointer_Delete str
+    LongPointer_Delete strL
+End Sub
 
 'VB does automatic in and out Ansi/Unicode conversion when calling winapi-functions with parameters of type String
 'you can simulate this behaviour by using StrPtrWA in the call and WACorr afterwards
@@ -839,11 +860,11 @@ End Function
 Public Function HexInt_TryParse(ByVal s As String, ByRef Value_out As Integer) As Boolean
 Try: On Error GoTo Catch
     s = Trim(s)
-    Dim L As Long: L = Len(s)
-    If IsHexPrefix(s) Then s = Mid(s, 3, L - 2): L = Len(s)
+    Dim l As Long: l = Len(s)
+    If IsHexPrefix(s) Then s = Mid(s, 3, l - 2): l = Len(s)
     Dim vt As VbVarType
     If VBTypeIdentifier_TryParse(s, vt) Then
-        s = Left(s, L - 1)
+        s = Left(s, l - 1)
         If vt <> VbVarType.vbInteger Then Exit Function
     End If
     If Not IsHex(s) Then Exit Function
@@ -855,11 +876,11 @@ End Function
 Public Function HexLng_TryParse(ByVal s As String, ByRef Value_out As Long) As Boolean
 Try: On Error GoTo Catch
     s = Trim(s)
-    Dim L As Long: L = Len(s)
-    If IsHexPrefix(s) Then s = Mid(s, 3, L - 2): L = Len(s)
+    Dim l As Long: l = Len(s)
+    If IsHexPrefix(s) Then s = Mid(s, 3, l - 2): l = Len(s)
     Dim vt As VbVarType
     If VBTypeIdentifier_TryParse(s, vt) Then
-        s = Left(s, L - 1)
+        s = Left(s, l - 1)
         If vt <> VbVarType.vbLong Then Exit Function
     End If
     If Not IsHex(s) Then Exit Function
@@ -873,18 +894,18 @@ Public Function Hex_TryParse(ByVal s As String, vtid_out As VbVarType, ByRef Val
     '&H0, &H12, &HABCDEF12, &H12&,
 Try: On Error GoTo Catch
     s = Trim(s)
-    Dim L As Long: L = Len(s)
+    Dim l As Long: l = Len(s)
     '&HABCDEF12&
     '12345678901
     '
-    If L < 3 Or 11 < L Then Exit Function
+    If l < 3 Or 11 < l Then Exit Function
     If Not IsHexPrefix(s) Then Exit Function
     'there is either % for integer, or & for long or none
-    If VBTypeIdentifier_TryParse(s, vtid_out) Then s = Left(s, L - 1)
+    If VBTypeIdentifier_TryParse(s, vtid_out) Then s = Left(s, l - 1)
     If Not IsHex(Mid(s, 3)) Then Exit Function
     Dim i As Integer, lng As Long
     If vtid_out = VbVarType.vbEmpty Then
-        If L < 6 Then
+        If l < 6 Then
             'vtid_out
             Value_out = CInt(s)
         Else
@@ -944,11 +965,11 @@ End Function
 Public Function OctInt_TryParse(ByVal s As String, ByRef Value_out As Integer) As Boolean
 Try: On Error GoTo Catch
     s = Trim(s)
-    Dim L As Long: L = Len(s)
-    If IsOctPrefix(s) Then s = Mid(s, 3, L - 2): L = Len(s)
+    Dim l As Long: l = Len(s)
+    If IsOctPrefix(s) Then s = Mid(s, 3, l - 2): l = Len(s)
     Dim vt As VbVarType
     If VBTypeIdentifier_TryParse(s, vt) Then
-        s = Left(s, L - 1)
+        s = Left(s, l - 1)
         If vt <> VbVarType.vbInteger Then Exit Function
     End If
     If Not IsOct(s) Then Exit Function
@@ -960,11 +981,11 @@ End Function
 Public Function OctLng_TryParse(ByVal s As String, ByRef Value_out As Long) As Boolean
 Try: On Error GoTo Catch
     s = Trim(s)
-    Dim L As Long: L = Len(s)
-    If IsOctPrefix(s) Then s = Mid(s, 3, L - 2): L = Len(s)
+    Dim l As Long: l = Len(s)
+    If IsOctPrefix(s) Then s = Mid(s, 3, l - 2): l = Len(s)
     Dim vt As VbVarType
     If VBTypeIdentifier_TryParse(s, vt) Then
-        s = Left(s, L - 1)
+        s = Left(s, l - 1)
         If vt <> VbVarType.vbLong Then Exit Function
     End If
     If Not IsOct(s) Then Exit Function
@@ -978,17 +999,17 @@ Public Function Oct_TryParse(ByVal s As String, vtid_out As VbVarType, Value_out
     '&H0, &H12, &H12345670, &H12&,
 Try: On Error GoTo Catch
     s = Trim(s)
-    Dim L As Long: L = Len(s)
+    Dim l As Long: l = Len(s)
     '&H12345678&
     '12345678901
     '
-    If L < 3 Or 11 < L Then Exit Function
+    If l < 3 Or 11 < l Then Exit Function
     If Not IsOctPrefix(s) Then Exit Function
     'there is either % for integer, or & for long or none
-    If VBTypeIdentifier_TryParse(s, vtid_out) Then s = Left(s, L - 1)
+    If VBTypeIdentifier_TryParse(s, vtid_out) Then s = Left(s, l - 1)
     If Not IsOct(Mid(s, 3)) Then Exit Function
     If vtid_out = VbVarType.vbEmpty Then
-        If L < 6 Then
+        If l < 6 Then
             Value_out = CInt(s)
         Else
             Value_out = CLng(s)
@@ -1016,22 +1037,22 @@ End Function
 Public Function BinInt_TryParse(ByVal s As String, ByRef Value_out As Integer) As Boolean
 Try: On Error GoTo Catch
     s = Trim(s)
-    Dim L As Long: L = Len(s)
-    If IsBinPrefix(s) Then s = Mid(s, 3, L - 2): L = Len(s)
+    Dim l As Long: l = Len(s)
+    If IsBinPrefix(s) Then s = Mid(s, 3, l - 2): l = Len(s)
     Dim vt As VbVarType
     If VBTypeIdentifier_TryParse(s, vt) Then
-        s = Left(s, L - 1): L = Len(s)
+        s = Left(s, l - 1): l = Len(s)
         If vt <> VbVarType.vbInteger Then Exit Function
     End If
     If Not IsBin(s) Then Exit Function
-    If 16 < L Then Exit Function
-    Dim i As Long, n As Long: n = MMath.Min(L, 15)
+    If 16 < l Then Exit Function
+    Dim i As Long, n As Long: n = MMath.Min(l, 15)
     Dim v As Integer
     For i = 0 To n - 1
-        If Mid(s, L - i, 1) = "1" Then v = v + 2 ^ i
+        If Mid(s, l - i, 1) = "1" Then v = v + 2 ^ i
     Next
-    If L = 16 Then
-        If Mid(s, L - i, 1) = "1" Then v = v Xor &H8000
+    If l = 16 Then
+        If Mid(s, l - i, 1) = "1" Then v = v Xor &H8000
     End If
     Value_out = v
     BinInt_TryParse = True
@@ -1058,22 +1079,22 @@ End Function
 Public Function BinLng_TryParse(ByVal s As String, ByRef Value_out As Long) As Boolean
 Try: On Error GoTo Catch
     s = Trim(s)
-    Dim L As Long: L = Len(s)
-    If IsBinPrefix(s) Then s = Mid(s, 3, L - 2): L = Len(s)
+    Dim l As Long: l = Len(s)
+    If IsBinPrefix(s) Then s = Mid(s, 3, l - 2): l = Len(s)
     Dim vt As VbVarType
     If VBTypeIdentifier_TryParse(s, vt) Then
-        s = Left(s, L - 1): L = Len(s)
+        s = Left(s, l - 1): l = Len(s)
         If vt <> VbVarType.vbLong Then Exit Function
     End If
     If Not IsBin(s) Then Exit Function
-    If 32 < L Then Exit Function
-    Dim i As Long, n As Long: n = Min(L, 31)
+    If 32 < l Then Exit Function
+    Dim i As Long, n As Long: n = Min(l, 31)
     Dim v As Long
     For i = 0 To n - 1
-        If Mid(s, L - i, 1) = "1" Then v = v + 2 ^ i
+        If Mid(s, l - i, 1) = "1" Then v = v + 2 ^ i
     Next
-    If L = 32 Then
-        If Mid(s, L - i, 1) = "1" Then v = v Xor &H80000000
+    If l = 32 Then
+        If Mid(s, l - i, 1) = "1" Then v = v Xor &H80000000
     End If
     Value_out = v
     BinLng_TryParse = True
@@ -1102,11 +1123,11 @@ Public Function Bin_TryParse(ByVal s As String, vtid_out As VbVarType, Value_out
     '&B0, &B10, &B1010100110, &B10&,
 Try: On Error GoTo Catch
     s = Trim(s)
-    Dim L As Long: L = Len(s)
-    If L < 3 Or 11 < L Then Exit Function
+    Dim l As Long: l = Len(s)
+    If l < 3 Or 11 < l Then Exit Function
     If Not IsBinPrefix(s) Then Exit Function
     'there is either % for integer, or & for long or none
-    If VBTypeIdentifier_TryParse(s, vtid_out) Then s = Left(s, L - 1)
+    If VBTypeIdentifier_TryParse(s, vtid_out) Then s = Left(s, l - 1)
     If Not IsBin(Mid(s, 3)) Then Exit Function
     Dim i As Integer, lng As Long
     Bin_TryParse = BinInt_TryParse(s, i)
@@ -1118,7 +1139,7 @@ Try: On Error GoTo Catch
     Bin_TryParse = BinLng_TryParse(s, lng)
     If Bin_TryParse Then
         vtid_out = vtid_out Or vbBin
-        Value_out = L
+        Value_out = l
         Exit Function
     End If
 Catch:
@@ -1771,10 +1792,10 @@ Public Function PadCentered(ByVal this As String, ByVal totalWidth As Long, Opti
     If StringLength > totalWidth Then
         PadCentered = this
     Else
-        Dim L As Long: L = (totalWidth - StringLength) \ 2
+        Dim l As Long: l = (totalWidth - StringLength) \ 2
         Dim r As Long: r = (totalWidth - StringLength) / 2
         If Len(paddingChar) Then
-            PadCentered = String$(L, paddingChar) & this & String$(r, paddingChar)
+            PadCentered = String$(l, paddingChar) & this & String$(r, paddingChar)
         Else
             PadCentered = Space$(totalWidth)
             RSet PadCentered = this & Space$(r)
@@ -1987,7 +2008,7 @@ Public Function Remove(s As String, ByVal startIndex As Long, Optional ByVal Cou
     'ist startindex 1-basiert?
     'If startIndex = 0 And Count = -1 Then
     'Dim pos As Long: pos = Len(s) - startIndex
-    Dim L As Long: L = Len(s)
+    Dim l As Long: l = Len(s)
     If Count < 0 Then
         If startIndex < 0 Then
             Remove = ""
@@ -1998,11 +2019,11 @@ Public Function Remove(s As String, ByVal startIndex As Long, Optional ByVal Cou
             Remove = ""
             Exit Function
         End If
-        If startIndex < L Then
+        If startIndex < l Then
             Remove = Left$(s, startIndex)
             Exit Function
         End If
-        If startIndex = L Then
+        If startIndex = l Then
             Remove = s
             Exit Function
         End If
@@ -2020,11 +2041,11 @@ Public Function Remove(s As String, ByVal startIndex As Long, Optional ByVal Cou
             Remove = s
             Exit Function
         End If
-        If startIndex < L Then
+        If startIndex < l Then
             Remove = s
             Exit Function
         End If
-        If startIndex = L Then
+        If startIndex = l Then
             Remove = s
             Exit Function
         End If
@@ -2032,7 +2053,7 @@ Public Function Remove(s As String, ByVal startIndex As Long, Optional ByVal Cou
         'Error message
         Exit Function
     End If
-    If Count < L Then
+    If Count < l Then
         If startIndex < 0 Then
             Remove = ""
             'Error message
@@ -2042,22 +2063,22 @@ Public Function Remove(s As String, ByVal startIndex As Long, Optional ByVal Cou
             Remove = Mid$(s, Count + 1)
             Exit Function
         End If
-        If startIndex < L Then
-            If startIndex + Count < L Then
+        If startIndex < l Then
+            If startIndex + Count < l Then
                 Remove = Left(s, startIndex) & Mid(s, startIndex + Count + 1)
                 Exit Function
             End If
-            If startIndex + Count = L Then
+            If startIndex + Count = l Then
                 Remove = Left(s, startIndex)
                 Exit Function
             End If
-            If L < startIndex + Count Then
+            If l < startIndex + Count Then
                 Remove = Left(s, startIndex)
                 'Error message
                 Exit Function
             End If
         End If
-        If startIndex = L Then
+        If startIndex = l Then
             Remove = s
             'Error message
             Exit Function
@@ -2066,7 +2087,7 @@ Public Function Remove(s As String, ByVal startIndex As Long, Optional ByVal Cou
         'Error message
         Exit Function
     End If
-    If Count = L Then
+    If Count = l Then
         If startIndex < 0 Then
             Remove = ""
             'Error message
@@ -2076,13 +2097,13 @@ Public Function Remove(s As String, ByVal startIndex As Long, Optional ByVal Cou
             Remove = "" 'Mid$(s, Count + 1)
             Exit Function
         End If
-        If startIndex < L Then
+        If startIndex < l Then
             Remove = Left$(s, startIndex)
             'Error message
             Exit Function
         End If
     End If
-    If L < Count Then
+    If l < Count Then
         If startIndex < 0 Then
             Remove = ""
             'Error message
@@ -2093,7 +2114,7 @@ Public Function Remove(s As String, ByVal startIndex As Long, Optional ByVal Cou
             'Error message
             Exit Function
         End If
-        If startIndex < L Then
+        If startIndex < l Then
             Remove = Left(s, startIndex)
             'Error message
             Exit Function
@@ -2205,11 +2226,11 @@ End Function
 '                                     ' optional gefolgt von          ÿ
 Public Function IsBOM(ByVal s As String, Optional rest_out As String) As EByteOrderMark
     'checks if s starts with any BOM, returns the bom, andalso returns the rest of the string if there is anything left
-    Dim L As Long: L = Len(s)
-    If L < 2 Then Exit Function
+    Dim l As Long: l = Len(s)
+    If l < 2 Then Exit Function
     Dim c1 As Byte: c1 = Asc(Mid(s, 1, 1))
     Dim c2 As Byte: c2 = Asc(Mid(s, 2, 1))
-    If L = 2 Then
+    If l = 2 Then
         Dim ibom As Integer
         ibom = CInt("&H" & Hex2(c2) & Hex2(c1))
         If ibom = EByteOrderMark.bom_UTF_16_BE Or ibom = EByteOrderMark.bom_UTF_16_LE Then
@@ -2218,7 +2239,7 @@ Public Function IsBOM(ByVal s As String, Optional rest_out As String) As EByteOr
     End If
     Dim c3 As Byte, c4 As Byte
     Dim lbom As Long
-    If L > 2 Then
+    If l > 2 Then
         c3 = Asc(Mid(s, 3, 1))
         lbom = CLng("&H" & Hex2(c3) & Hex2(c2) & Hex2(c1))
         If Long_IsBOM(lbom) Then
@@ -2227,7 +2248,7 @@ Public Function IsBOM(ByVal s As String, Optional rest_out As String) As EByteOr
             Exit Function
         End If
     End If
-    If L > 3 Then
+    If l > 3 Then
         c4 = Asc(Mid(s, 4, 1))
         lbom = CLng("&H" & Hex2(c4) & Hex2(c3) & Hex2(c2) & Hex2(c1))
         If Long_IsBOM(lbom) Then
@@ -2350,8 +2371,8 @@ End Function
 Public Function GetTabbedText(s As String, Optional onlyNewLine As Boolean = False, Optional NumOnly As Boolean = False) As String
     'takes any string, first replaces any vbtab into normal space
     'then separates every value in the string with tabs, lines with vbcrlf
-    Dim T As String: T = Replace(s, vbTab, " ")
-    Dim Lines() As String: Lines = Split(T, vbCrLf)
+    Dim t As String: t = Replace(s, vbTab, " ")
+    Dim Lines() As String: Lines = Split(t, vbCrLf)
     Dim i As Long
     'Dim onlyNewLine As Boolean: onlyNewLine = False 'Me.cbNewlineOnly.Value
     Dim svbCrLf As String: If onlyNewLine Then svbCrLf = vbCrLf
@@ -2461,10 +2482,10 @@ Public Function Base64_EncodeString(Value As String) As String
     If Len(Value) = 0 Then Exit Function
     
     Dim Source() As Byte: Source() = StrConv(Value, vbFromUnicode)
-    Dim Result() As Byte
-    Base64_EncodeBytes Source, Result
+    Dim result() As Byte
+    Base64_EncodeBytes Source, result
     
-    Base64_EncodeString = StrConv(Result, vbUnicode)
+    Base64_EncodeString = StrConv(result, vbUnicode)
     
 End Function
 
@@ -2474,29 +2495,29 @@ Public Function Base64_DecodeString(Value As String) As String
     If Len(Value) = 0 Then Exit Function
     
     Dim Source() As Byte: Source() = StrConv(Value, vbFromUnicode)
-    Dim Result() As Byte
-    Base64_DecodeBytes Source, Result
+    Dim result() As Byte
+    Base64_DecodeBytes Source, result
     
-    Base64_DecodeString = StrConv(Result, vbUnicode)
+    Base64_DecodeString = StrConv(result, vbUnicode)
     
 End Function
 
 Public Sub Base64_EncodeBytes(Source() As Byte, Result_out() As Byte)
-    Dim L As Long: L = UBound(Source) - LBound(Source) + 1
-    Dim rest As Long: rest = L Mod 3
+    Dim l As Long: l = UBound(Source) - LBound(Source) + 1
+    Dim rest As Long: rest = l Mod 3
     Dim n As Long
     If rest > 0 Then
-        n = ((L \ 3) + 1) * 3
+        n = ((l \ 3) + 1) * 3
         ReDim Preserve Source(0 To n - 1)
     Else
-        n = L
+        n = l
     End If
     
     ReDim Result_out(0 To n * 4 / 3 - 1) As Byte ' Das Ergebnis ist 4/3 mal so lang
     
     Dim i As Long, k As Long
     Dim c1 As Integer, c2 As Integer, c3 As Integer
-    Dim W(0 To 3) As Integer
+    Dim w(0 To 3) As Integer
     For i = 0 To n / 3 - 1
         
         k = 3 * i 'Damit k nur einmal statt dreimal berechnet werden muss.
@@ -2504,16 +2525,16 @@ Public Sub Base64_EncodeBytes(Source() As Byte, Result_out() As Byte)
         c2 = Source(k + 1)
         c3 = Source(k + 2)
         
-        W(0) = Int(c1 / 4)  ' Je 6 Bit werden extrahiert
-        W(1) = (c1 And 3) * 16 + Int(c2 / 16)
-        W(2) = (c2 And 15) * 4 + Int(c3 / 64)
-        W(3) = (c3 And 63)
+        w(0) = Int(c1 / 4)  ' Je 6 Bit werden extrahiert
+        w(1) = (c1 And 3) * 16 + Int(c2 / 16)
+        w(2) = (c2 And 15) * 4 + Int(c3 / 64)
+        w(3) = (c3 And 63)
         
         k = 4 * i 'Damit k nur einmal statt viermal berechnet werden muss
-        Result_out(k + 0) = B64(W(0)) ' Die 6-Bit-Werte werden nach Tabelle
-        Result_out(k + 1) = B64(W(1)) ' durch Zeichen ersetzt.
-        Result_out(k + 2) = B64(W(2))
-        Result_out(k + 3) = B64(W(3))
+        Result_out(k + 0) = B64(w(0)) ' Die 6-Bit-Werte werden nach Tabelle
+        Result_out(k + 1) = B64(w(1)) ' durch Zeichen ersetzt.
+        Result_out(k + 2) = B64(w(2))
+        Result_out(k + 3) = B64(w(3))
         
     Next
     
@@ -2529,17 +2550,17 @@ End Sub
 
 Public Sub Base64_DecodeBytes(Source() As Byte, Result_out() As Byte)
     
-    Dim L As Long: L = UBound(Source) - LBound(Source) + 1
+    Dim l As Long: l = UBound(Source) - LBound(Source) + 1
     
-    Dim rest As Long: rest = L Mod 4
+    Dim rest As Long: rest = l Mod 4
     If rest > 0 Then ' Falls Textlaenge nicht ein Vielfaches von 4 ist
                      ' Werden einfach ein paar Nullen angehaengt.
-        ReDim Preserve Source(0 To L + 4 - rest)
-        L = UBound(Source) - LBound(Source) + 1
+        ReDim Preserve Source(0 To l + 4 - rest)
+        l = UBound(Source) - LBound(Source) + 1
     End If
     
     ' Der String wird in ein Feld umgewandelt
-    ReDim Result_out(0 To L) As Byte ' Das ist mehr Platz als benoetigt, schadet aber nicht.
+    ReDim Result_out(0 To l) As Byte ' Das ist mehr Platz als benoetigt, schadet aber nicht.
     Dim W1 As Integer, W2 As Integer, w3 As Integer, w4 As Integer
     
     Dim cnt As Long
@@ -2637,10 +2658,10 @@ End Function
 Public Function JSONEscaped_Decode(ByVal Value As String) As String
     Dim ch As String, sHex As String
     Dim cl As Long, pos As Long: pos = 1
-    Dim L As Long: L = LenB(Value)
-    If L = 0 Then Exit Function
+    Dim l As Long: l = LenB(Value)
+    If l = 0 Then Exit Function
     Dim pl As Long, sl As String
-    Do While pos < L
+    Do While pos < l
         pos = InStrB(pos, Value, "\")
         If pos = 0 Then Exit Do
         ch = MidB(Value, pos + 2, 2)
@@ -2676,7 +2697,7 @@ Public Function JSONEscaped_Decode(ByVal Value As String) As String
             End If
             pos = pos + 2
         End Select
-        L = LenB(Value)
+        l = LenB(Value)
     Loop
     JSONEscaped_Decode = Value
 End Function
@@ -2708,10 +2729,10 @@ Public Function URLEscaped_DecodeFromUTF8(Value As String) As String
     'https://de.wikipedia.org/wiki/URL-Encoding
     Dim ch As String, sHex As String
     Dim cl As Long, pos As Long: pos = 1
-    Dim L As Long: L = LenB(Value)
-    If L = 0 Then Exit Function
+    Dim l As Long: l = LenB(Value)
+    If l = 0 Then Exit Function
     Dim pl As Long, sl As String
-    Do While pos < L
+    Do While pos < l
         pos = InStrB(pos, Value, "%")
         If pos = 0 Then Exit Do
         ch = MidB(Value, pos, 2)
@@ -2728,7 +2749,7 @@ Public Function URLEscaped_DecodeFromUTF8(Value As String) As String
             End If
             pos = pos + 2
         End Select
-        L = LenB(Value)
+        l = LenB(Value)
     Loop
     Dim b() As Byte: b = StrConv(Value, vbFromUnicode)
     URLEscaped_DecodeFromUTF8 = MString.ConvertFromUTF8(b)
@@ -2737,15 +2758,15 @@ End Function
 Public Function Encoding_GetString(enc As ETextEncoding, Bytes() As Byte) As String
 Try: On Error GoTo Catch
     Dim n As Long: n = UBound(Bytes) - LBound(Bytes) + 1
-    Dim L As Long: L = CLng(CDbl(n) * 2.2)
-    Encoding_GetString = String(L, vbNullChar)
+    Dim l As Long: l = CLng(CDbl(n) * 2.2)
+    Encoding_GetString = String(l, vbNullChar)
     Dim hr As Long
     Select Case enc
-    Case ETextEncoding.Text_ASCIIEncoding:   hr = MultiByteToWideChar(enc, 0, VarPtr(Bytes(0)), n, StrPtr(Encoding_GetString), L)
+    Case ETextEncoding.Text_ASCIIEncoding:   hr = MultiByteToWideChar(enc, 0, VarPtr(Bytes(0)), n, StrPtr(Encoding_GetString), l)
     Case ETextEncoding.Text_UnicodeEncoding: Encoding_GetString = Bytes 'hr = MultiByteToWideChar(enc, 0, VarPtr(Bytes(0)), n, StrPtr(Encoding_GetString), L)
-    Case ETextEncoding.Text_UTF32Encoding:   hr = MultiByteToWideChar(enc, 0, VarPtr(Bytes(0)), n, StrPtr(Encoding_GetString), L)
-    Case ETextEncoding.Text_UTF7Encoding:    hr = MultiByteToWideChar(enc, 0, VarPtr(Bytes(0)), n, StrPtr(Encoding_GetString), L)
-    Case ETextEncoding.Text_UTF8Encoding:    hr = MultiByteToWideChar(enc, 0, VarPtr(Bytes(0)), n, StrPtr(Encoding_GetString), L)
+    Case ETextEncoding.Text_UTF32Encoding:   hr = MultiByteToWideChar(enc, 0, VarPtr(Bytes(0)), n, StrPtr(Encoding_GetString), l)
+    Case ETextEncoding.Text_UTF7Encoding:    hr = MultiByteToWideChar(enc, 0, VarPtr(Bytes(0)), n, StrPtr(Encoding_GetString), l)
+    Case ETextEncoding.Text_UTF8Encoding:    hr = MultiByteToWideChar(enc, 0, VarPtr(Bytes(0)), n, StrPtr(Encoding_GetString), l)
     End Select
 Catch:
 End Function
@@ -2789,8 +2810,8 @@ Public Sub ClearFind()
     m_TextI = vbNullString
     m_FindI = vbNullString
     m_Start = 0
-    MPtr.DeleteCharPointer m_TextBMH
-    MPtr.DeleteCharPointer m_FindBMH
+    MPtr.CharPointer_Delete m_TextBMH
+    MPtr.CharPointer_Delete m_FindBMH
 End Sub
 
 Private Function BMH_Find(haystack() As Integer, needle() As Integer, Optional Start As Long = 0) As Long
@@ -3209,3 +3230,101 @@ Private Function ParseNachkomma(ByVal s As String) As Double
         End If
     End If
 End Function
+
+' v ' ############################## ' v '     GetHashCode    ' v ' ############################## ' v '
+Private Function InitStrPtr(this As String)
+    With str.pudt
+        .pvData = StrPtr(this)
+        .cElements = Len(this)
+    End With
+End Function
+
+Public Function GetHashCode(this As String) As Long
+    InitStrPtr this
+    'works only with:
+    'de: Projekt -> Eigenschaften -> Kompilieren -> Weitere Optimierungen -> keine Überprüfung auf Ganzzahlüberlauf
+    'en: Project -> Properties    -> Compile     -> More Optimizations    -> No Integer Overflow Check
+    'and only PE-exe compiled!
+    MPtr.UDTPtr_Assign strL.pudt, str.pudt
+    Dim num1 As Long: num1 = &H15051505
+    Dim num2 As Long: num2 = num1
+    Dim numPtr As Long
+    Dim ShL5_num1 As Long, ShR27_num1 As Long
+    Dim ShL5_num2 As Long, ShR27_num2 As Long
+    Dim i As Long: i = Len(this)
+    Do While i > 0             ' nicht ShRZ27
+        
+        'Inlining von ShL5(num1)
+        If num1 And &H4000000 Then
+            ShL5_num1 = (num1 And &H3FFFFFF) * &H20& Or &H80000000
+        Else
+            ShL5_num1 = (num1 And &H3FFFFFF) * &H20&
+        End If
+        
+        'Inlining von ShR27(num1)
+        ShR27_num1 = (num1 And &HF8000000) \ &H8000000
+        
+        'nur für die Native-exe ist die Addition oder Multiplikation sicher
+        #If IsNative Then
+            num1 = (ShL5_num1 + num1 + ShR27_num1) Xor strL.Values(numPtr)
+        #Else
+            num1 = UAddC(UAddC(ShL5_num1, num1), ShR27_num1) Xor strL.Values(numPtr)
+        #End If
+        
+        If (i <= 2) Then
+            Exit Do
+        End If
+        
+        'Inlining von ShL5(num2)
+        If num2 And &H4000000 Then
+            ShL5_num2 = (num2 And &H3FFFFFF) * &H20& Or &H80000000
+        Else
+            ShL5_num2 = (num2 And &H3FFFFFF) * &H20&
+        End If
+        
+        'Inlining von ShR27(num2)
+        ShR27_num2 = (num2 And &HF8000000) \ &H8000000
+        
+        'nur für die Native-exe ist die Addition oder Multiplikation sicher
+        #If IsNative Then
+            num2 = (ShL5_num2 + num2 + ShR27_num2) Xor strL.Values(numPtr + 1)
+        #Else
+            num2 = UAddC(UAddC(ShL5_num2, num2), ShR27_num2) Xor strL.Values(numPtr + 1)
+        #End If
+        
+        numPtr = numPtr + 2
+        i = i - 4
+    Loop
+    #If IsNative Then
+        GetHashCode = num1 + num2 * &H5D588B65
+    #Else
+        GetHashCode = UAddC(num1, MulOFlow(num2, &H5D588B65))
+    #End If
+    
+End Function
+
+'when running in IDE we have to make Multiplikation and Addition IDE-safe
+'a comparable function using RtlMoveMemory here would be _not_ faster but about 20-30% slower
+'using GetMem4/PutMem4 on the other hand it would be marginal about 10-20% faster
+Public Function MulOFlow(ByVal A As Long, ByVal b As Long) As Long
+    'führt eine überlaufsichere unsigned Multiplikation mit zwei signed Int32 durch
+    'Gibt die unteren 4-Byte eines Int64 bei einer Multiplitkation zurück,
+    'selbst wenn ein Int32-Overflow stattfinden würde.
+    Dim al As TLngHiLo, ac As TCurrency
+    al.Hi = A:               LSet ac = al
+    ac.Value = ac.Value * b: LSet al = ac
+    MulOFlow = al.Hi
+End Function
+
+Public Function UAddC(ByVal A As Long, ByVal b As Long) As Long
+    'führt eine überlaufsichere unsigned Addition mit zwei signed Int32 durch
+    '-> entspricht der gleichen Bitfolge wie bei unsigned Int32,
+    'bei einem Überlauf wird nur der untere 4-Byte Anteil zurückgegeben
+    Dim ll As TLngHiLo, ac As MString.TCurrency, bc As MString.TCurrency
+    ll.Hi = A: LSet ac = ll
+    ll.Hi = b: LSet bc = ll
+    ac.Value = ac.Value + bc.Value
+    LSet ll = ac: UAddC = ll.Hi
+End Function
+' ^ ' ############################## ' ^ '     GetHashCode    ' ^ ' ############################## ' ^ '
+

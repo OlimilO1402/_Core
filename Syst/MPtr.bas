@@ -69,7 +69,7 @@ End Enum
 '    End Enum
 '#End If
 
-Public LongPtr_Empty As LongPtr
+Public LongPtr_Empty As LongPtr 'Const
 
 #If Win64 Then
     Public Const SizeOf_LongPtr As Long = 8
@@ -114,6 +114,11 @@ End Type
 Public Type TCharPointer
     pudt    As TUDTPtr
     Chars() As Integer
+End Type
+
+Public Type TLongPointer
+    pudt     As TUDTPtr
+    Values() As Long 'Ptr
 End Type
 
 ' v ' ############################## ' v '   HIWORD,LOWORD,HIBYTE,LOBYTE   ' v ' ############################## ' v '
@@ -161,7 +166,7 @@ End Type
     Public Declare PtrSafe Sub GetMemArr Lib "msvbvm60" Alias "GetMem8" (ByRef Arr() As Any, ByRef Value As LongPtr) 'same as ArrPtr
     Public Declare PtrSafe Sub PutMemArr Lib "msvbvm60" Alias "PutMem8" (ByRef Dst As Any, ByVal Src As LongPtr)
 #Else
-    Public Declare Sub GetMemArr Lib "msvbvm60" Alias "GetMem4" (ByRef Arr() As Any, ByRef Value As LongPtr) 'same as ArrPtr
+    Public Declare Sub GetMemArr Lib "msvbvm60" Alias "GetMem4" (ByRef arr() As Any, ByRef Value As LongPtr) 'same as ArrPtr
     Public Declare Sub PutMemArr Lib "msvbvm60" Alias "PutMem4" (ByRef Dst As Any, ByVal src As LongPtr)
 #End If
 
@@ -275,7 +280,7 @@ End Type
     Public Declare Sub SBO_Rotate4 Lib "SwapByteOrder" Alias "SwapByteOrder32" (ByRef Ptr As Any)
     Public Declare Sub SBO_Rotate8 Lib "SwapByteOrder" Alias "SwapByteOrder64" (ByRef Ptr As Any)
     Public Declare Function SBO_RotateArray Lib "SwapByteOrder" Alias "SwapByteOrderArray" (ByRef Value() As Any) As Long
-    Public Declare Sub SBO_RotateUDTArray Lib "SwapByteOrder" Alias "SwapByteOrderUDTArray" (ByRef Arr() As Any, ByRef udtDescription() As Integer)
+    Public Declare Sub SBO_RotateUDTArray Lib "SwapByteOrder" Alias "SwapByteOrderUDTArray" (ByRef arr() As Any, ByRef udtDescription() As Integer)
     
 #End If
 ' ^ ############################## ^ '    MByteSwapper Declarations    ' ^ ############################## ^ '
@@ -330,10 +335,10 @@ Public Function DataPtr(ByVal SAPtr As LongPtr) As LongPtr
     SafeArrayAccessData SAPtr, DataPtr
 End Function
 
-Public Function UboundDim(Arr) As Long
+Public Function UboundDim(arr) As Long
     'not for array of ud-type
 Try: On Error GoTo Catch
-    UboundDim = UBound(Arr)
+    UboundDim = UBound(arr)
     Exit Function
 Catch:
     UboundDim = -1
@@ -455,15 +460,15 @@ Public Function GetArrayDescriptor(ByVal pArr As LongPtr) As SafeArray
     End If
 End Function
 
-Private Function UnsignedAdd(Start As LongPtr, Incr As LongPtr) As LongPtr
+Private Function UnsignedAdd(Start As LongPtr, incr As LongPtr) As LongPtr
 ' This function is useful when doing pointer arithmetic,
 ' but note it only works for positive values of Incr
     If Start And &H80000000 Then 'Start < 0
-        UnsignedAdd = Start + Incr
-    ElseIf (Start Or &H80000000) < -Incr Then
-        UnsignedAdd = Start + Incr
+        UnsignedAdd = Start + incr
+    ElseIf (Start Or &H80000000) < -incr Then
+        UnsignedAdd = Start + incr
     Else
-        UnsignedAdd = (Start + &H80000000) + (Incr + &H80000000)
+        UnsignedAdd = (Start + &H80000000) + (incr + &H80000000)
     End If
 End Function
 
@@ -525,7 +530,7 @@ End Function
 
 'Public Shared Sub Reverse(ByVal array As System.Array)
 'Public Shared Sub Reverse(ByVal array As System.Array, ByVal index As Integer, ByVal length As Integer)
-Public Sub Reverse(ByVal pArr As LongPtr, Optional Index As Long = 0, Optional ByVal Length As Integer = -1)
+Public Sub Reverse(ByVal pArr As LongPtr, Optional index As Long = 0, Optional ByVal Length As Integer = -1)
 'Zusammenfassung:
 ' Kehrt die Reihenfolge der Elemente im gesamten eindimensionalen System.Array um.
 ' Kehrt die Reihenfolge der Elemente in einem Abschnitt des eindimensionalen System.Array um.
@@ -543,7 +548,7 @@ Try: On Error GoTo Catch
     If Length < 0 Then Length = sa.cElements
     Dim pI  As LongPtr 'der Pointer von Element i
     Dim pLI As LongPtr 'der Pointer von Element length-i
-    For i = Index To (Length - 1) \ 2
+    For i = index To (Length - 1) \ 2
         pI = UnsignedAdd(pI0, i * bytPerElm)                 'Den Pointer von Element i ermitteln
         pLI = UnsignedAdd(pI0, (Length - 1 - i) * bytPerElm) 'Den Pointer von Element length-i ermitteln
         RtlMoveMemory ByVal pTempBAE1, ByVal pI, bytPerElm   'das Element i in den TempBA-Speicher kopieren
@@ -557,7 +562,7 @@ End Sub
 
 
 'Public Shared Sub Clear(ByVal array As System.Array, ByVal index As Integer, ByVal length As Integer)
-Public Sub Clear(pVarPtrArr As Long, Index As Long, Length As Long)
+Public Sub Clear(pVarPtrArr As Long, index As Long, Length As Long)
 'Zusammenfassung:
 ' Legt einen Bereich von Elementen des Array je nach Elementtyp auf
 ' 0, false oder null fest.
@@ -570,7 +575,7 @@ Try: On Error GoTo Catch
     Dim sa As SafeArray:      sa = GetArrayDescriptor(pVarPtrArr)
     'die Anzahl der zu löschenden Bytes ermitteln
     Dim nBCount As Long: nBCount = Length * sa.cbElements
-    Dim pToM As LongPtr:    pToM = UnsignedAdd(sa.pvData, Index * sa.cbElements)
+    Dim pToM As LongPtr:    pToM = UnsignedAdd(sa.pvData, index * sa.cbElements)
     Call RtlZeroMemory(ByVal pToM, nBCount)
     Exit Sub
 Catch:
@@ -601,9 +606,9 @@ Public Sub ZeroPvData(ByVal pArr As LongPtr)
     RtlZeroMemory ppvData, SizeOf_LongPtr
 End Sub
 
-Public Function Array_Count(Arr, Optional nDim As Long = 1) As Long
+Public Function Array_Count(arr, Optional nDim As Long = 1) As Long
 Try: On Error GoTo Catch
-    Array_Count = UBound(Arr, nDim) - LBound(Arr, nDim)
+    Array_Count = UBound(arr, nDim) - LBound(arr, nDim)
     Exit Function
 Catch:
     Array_Count = 0
@@ -613,29 +618,29 @@ End Function
 'Public ArrSng() As Single '... ArrSng = Array(1, 2, 3)
 'this function does:
 'ArrSng = ArrayT(vbSingle, 1!, 2!, 3!)
-Public Function ArrayT(ByVal Of_T As VbVarType, ParamArray Arr())
-    Dim i As Long, u As Long: u = UBound(Arr)
+Public Function ArrayT(ByVal Of_T As VbVarType, ParamArray arr())
+    Dim i As Long, u As Long: u = UBound(arr)
     Select Case Of_T
-    Case VbVarType.vbByte:      ReDim ArrayOfByt(0 To UBound(Arr)) As Byte
-                                For i = 0 To u: ArrayOfByt(i) = CByte(Arr(i)): Next
+    Case VbVarType.vbByte:      ReDim ArrayOfByt(0 To UBound(arr)) As Byte
+                                For i = 0 To u: ArrayOfByt(i) = CByte(arr(i)): Next
                                 ArrayT = ArrayOfByt: Exit Function
     Case VbVarType.vbInteger:   ReDim ArrayOfInt(0 To u) As Integer
-                                For i = 0 To u: ArrayOfInt(i) = CInt(Arr(i)): Next
+                                For i = 0 To u: ArrayOfInt(i) = CInt(arr(i)): Next
                                 ArrayT = ArrayOfInt: Exit Function
     Case VbVarType.vbLong:      ReDim ArrayOfLng(0 To u) As Long
-                                For i = 0 To u: ArrayOfLng(i) = CLng(Arr(i)): Next
+                                For i = 0 To u: ArrayOfLng(i) = CLng(arr(i)): Next
                                 ArrayT = ArrayOfLng: Exit Function
     Case VbVarType.vbSingle:    ReDim ArrayOfSng(0 To u) As Single
-                                For i = 0 To u: ArrayOfSng(i) = CSng(Arr(i)): Next
+                                For i = 0 To u: ArrayOfSng(i) = CSng(arr(i)): Next
                                 ArrayT = ArrayOfSng: Exit Function
     Case VbVarType.vbDouble:    ReDim ArrayOfDbl(0 To u) As Double
-                                For i = 0 To u: ArrayOfDbl(i) = CDbl(Arr(i)): Next
+                                For i = 0 To u: ArrayOfDbl(i) = CDbl(arr(i)): Next
                                 ArrayT = ArrayOfDbl: Exit Function
     Case VbVarType.vbCurrency:  ReDim ArrayOfCur(0 To u) As Currency
-                                For i = 0 To u: ArrayOfCur(i) = CCur(Arr(i)): Next
+                                For i = 0 To u: ArrayOfCur(i) = CCur(arr(i)): Next
                                 ArrayT = ArrayOfCur: Exit Function
     Case VbVarType.vbDecimal:   ReDim ArrayOfDec(0 To u) As Variant
-                                For i = 0 To u: ArrayOfDec(i) = CDec(Arr(i)): Next
+                                For i = 0 To u: ArrayOfDec(i) = CDec(arr(i)): Next
                                 ArrayT = ArrayOfDec: Exit Function
     End Select
 End Function
@@ -897,11 +902,11 @@ End Function
     
 ' The recursive data-independent QuickSort for primitive data-variables
 Private Sub Col_QuickSortVar(ByVal i1 As Long, ByVal i2 As Long)
-    Dim t As Long
+    Dim T As Long
     If i2 > i1 Then
-        t = Col_DivideVar(i1, i2)
-        Col_QuickSortVar i1, t - 1
-        Col_QuickSortVar t + 1, i2
+        T = Col_DivideVar(i1, i2)
+        Col_QuickSortVar i1, T - 1
+        Col_QuickSortVar T + 1, i2
     End If
 End Sub
 
@@ -938,11 +943,11 @@ End Sub
 
 ' The recursive data-independent QuickSort for strings
 Private Sub Col_QuickSortStr(ByVal i1 As Long, ByVal i2 As Long)
-    Dim t As Long
+    Dim T As Long
     If i1 < i2 Then
-        t = Col_DivideStr(i1, i2)
-        Col_QuickSortStr i1, t - 1
-        Col_QuickSortStr t + 1, i2
+        T = Col_DivideStr(i1, i2)
+        Col_QuickSortStr i1, T - 1
+        Col_QuickSortStr T + 1, i2
     End If
 End Sub
 
@@ -982,11 +987,11 @@ End Sub
 
 ' The recursive data-independent QuickSort for objects
 Private Sub Col_QuickSortObj(ByVal i1 As Long, ByVal i2 As Long)
-    Dim t As Long
+    Dim T As Long
     If i2 > i1 Then
-        t = Col_DivideObj(i1, i2)
-        Col_QuickSortObj i1, t - 1
-        Col_QuickSortObj t + 1, i2
+        T = Col_DivideObj(i1, i2)
+        Col_QuickSortObj i1, T - 1
+        Col_QuickSortObj T + 1, i2
     End If
 End Sub
 
@@ -1176,14 +1181,14 @@ Public Function VTablePtr(ByVal obj As Object) As LongPtr
     RtlMoveMemory VTablePtr, ByVal ObjPtr(obj), SizeOf_LongPtr
 End Function
 
-Public Property Get ObjectAddressOf(ByVal obj As Object, ByVal Index As Long) As LongPtr
+Public Property Get ObjectAddressOf(ByVal obj As Object, ByVal index As Long) As LongPtr
     Dim pVTable As LongPtr: pVTable = VTablePtr(obj) 'first DeRef
-    RtlMoveMemory ObjectAddressOf, ByVal pVTable + (7 + Index) * SizeOf_LongPtr, SizeOf_LongPtr
+    RtlMoveMemory ObjectAddressOf, ByVal pVTable + (7 + index) * SizeOf_LongPtr, SizeOf_LongPtr
 End Property
 
-Public Property Let ObjectAddressOf(ByVal obj As Object, ByVal Index As Long, ByVal Value As LongPtr)
+Public Property Let ObjectAddressOf(ByVal obj As Object, ByVal index As Long, ByVal Value As LongPtr)
     Dim pVTable As LongPtr: pVTable = VTablePtr(obj) 'first DeRef
-    RtlMoveMemory ByVal pVTable + (7 + Index) * SizeOf_LongPtr, Value, SizeOf_LongPtr
+    RtlMoveMemory ByVal pVTable + (7 + index) * SizeOf_LongPtr, Value, SizeOf_LongPtr
 End Property
 
 Public Function IsIUnknown(vObj) As Boolean
@@ -1287,12 +1292,12 @@ Public Sub ByteSwapper_Delete(this As TByteSwapper)
     ZeroSAPtr ByVal ArrPtr(this.b)
 End Sub
 
-Public Sub Rotate2L(ByRef IntVal As Integer)
+Public Sub Rotate2L(ByRef intVal As Integer)
     Dim b(0 To 1) As Byte
     Dim tmp As Byte
-    Call GetMem2(IntVal, b(0))
+    Call GetMem2(intVal, b(0))
     tmp = b(0):    b(0) = b(1):    b(1) = tmp:
-    Call GetMem2(b(0), IntVal)
+    Call GetMem2(b(0), intVal)
 End Sub
 
 Public Sub Rotate2(this As TByteSwapper)
@@ -1312,13 +1317,13 @@ Public Function Rotate3Byte(b() As Byte) As Long
     Call GetMem4(bTmp(0), Rotate3Byte)
 End Function
 
-Public Sub Rotate4L(ByRef lngval As Long)
+Public Sub Rotate4L(ByRef LngVal As Long)
     Dim b(0 To 3) As Byte
     Dim tmp As Byte
-    Call GetMem4(lngval, b(0))
+    Call GetMem4(LngVal, b(0))
     tmp = b(0):    b(0) = b(3):    b(3) = tmp:
     tmp = b(1):    b(1) = b(2):    b(2) = tmp
-    Call GetMem4(b(0), lngval)
+    Call GetMem4(b(0), LngVal)
 End Sub
 
 Public Sub Rotate4(this As TByteSwapper)
@@ -1563,14 +1568,39 @@ Public Sub New_CharPointer(ByRef this As TCharPointer, ByRef StrVal As String, O
         With .pudt
             .pvData = StrPtr(StrVal)
         End With
-        RtlMoveMemory ByVal ArrPtr(.Chars), ByVal VarPtr(.pudt), 4
+        RtlMoveMemory ByVal ArrPtr(.Chars), ByVal VarPtr(.pudt), SizeOf_LongPtr
+    End With
+End Sub
+'
+'Public Sub New_CharPointer(ByRef this As TCharPointer, ByRef StrVal As String, Optional Base1 As Boolean = False)
+'    With this
+'        New_UDTPtr .pudt, FADF_AUTO Or FADF_FIXEDSIZE, 2, Len(StrVal), IIf(Base1, 1, 0)
+'        With .pudt
+'            .pvData = StrPtr(StrVal)
+'        End With
+'        RtlMoveMemory ByVal ArrPtr(.Chars), ByVal VarPtr(.pudt), MPtr.SizeOf_LongPtr
+'    End With
+'End Sub
+Public Sub CharPointer_Delete(ByRef this As TCharPointer)
+    RtlZeroMemory ByVal ArrPtr(this.Chars), MPtr.SizeOf_LongPtr
+End Sub
+
+'Public Sub DeleteCharPointer(ByRef this As TCharPointer)
+'    RtlZeroMemory ByVal ArrPtr(this.Chars), MPtr.SizeOf_LongPtr
+'End Sub
+
+Public Sub New_LongPointer(ByRef this As TLongPointer, ByVal pLong As LongPtr)
+    With this
+        New_UDTPtr .pudt, FADF_AUTO Or FADF_FIXEDSIZE, MPtr.SizeOf_LongPtr
+        With .pudt
+            .pvData = pLong
+        End With
+        RtlMoveMemory ByVal ArrPtr(.Values), ByVal VarPtr(.pudt), MPtr.SizeOf_LongPtr
     End With
 End Sub
 
-Public Sub DeleteCharPointer(ByRef this As TCharPointer)
-    With this
-        RtlZeroMemory ByVal ArrPtr(.Chars), 4
-    End With
+Public Sub LongPointer_Delete(ByRef this As TLongPointer)
+    RtlZeroMemory ByVal ArrPtr(this.Values), MPtr.SizeOf_LongPtr
 End Sub
 
 ' ^ ############################## ^ '    CharPointer Functions   ' ^ ############################## ^ '

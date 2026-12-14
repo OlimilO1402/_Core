@@ -47,7 +47,7 @@ Public Sub NewC(ByVal Capacity As Long, ByVal loadFactor As Single)
         'Throw New ArgumentException(Environment.GetResourceString("Arg_HTCapacityOverflow")
         MsgBox "ArgumentException(Environment.GetResourceString(Arg_HTCapacityOverflow)"
     End If
-    Dim num2 As Long: num2 = IIf((num > 11), MHashHelpers.GetPrime(CLng(num)), 11)
+    Dim num2 As Long: num2 = IIf((num > 11), MMath.GetPrime(CLng(num)), 11)
     ReDim m_buckets(0 To num2 - 1)
     m_loadsize = CLng(m_loadFactor * num2)
     m_isWriterInProgress = False
@@ -62,11 +62,11 @@ Public Sub Clear()
     m_Version = m_Version + 1
     m_isWriterInProgress = False
 End Sub
-Private Function InitHash(ByVal Key As String, ByVal hashsize As Long, ByRef seed As Long, ByRef incr As Long) As Long
+Private Function InitHash(ByVal Key As String, ByVal hashsize As Long, ByRef seed As Long, ByRef Incr As Long) As Long
     'Dim num As Long: num = (Me.GetHash(key) And &H7FFFFFFF)
-    InitHash = (MChars.GetHashCode(Key) And &H7FFFFFFF)
+    InitHash = (MString.GetHashCode(Key) And &H7FFFFFFF)
     seed = InitHash 'num
-    incr = (1 + ((((seed And &HFFFFFFE0) \ &H20&) + 1) Mod (hashsize - 1)))
+    Incr = (1 + ((((seed And &HFFFFFFE0) \ &H20&) + 1) Mod (hashsize - 1)))
     'InitHash = num
 End Function
  
@@ -153,8 +153,8 @@ Label_0071: ''häh??? key is array?
 
 End Sub
 Private Sub expand()
-    Dim prime As Long: prime = MHashHelpers.GetPrime(buckets_Length * 2)
-    Call rehash(prime)
+    Dim Prime As Long: Prime = MMath.GetPrime(buckets_Length * 2)
+    rehash Prime
 End Sub
 Private Function buckets_Length() As Long
     If SAPtr(ArrPtr(m_buckets)) <> 0 Then
