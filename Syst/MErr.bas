@@ -46,7 +46,7 @@ Public Function MessError(ClsName As String, FncName As String, _
         
         Dim sErr As String:  sErr = ClsName & "::" & FncName
         If Len(AddInfo) Then sErr = sErr & vbCrLf & "Info:   " & AddInfo
-        If Err.Number Then sErr = sErr & vbCrLf & "ErrNr " & Err.Number & " (&H" & Hex(Err.Number) & "): " & Err.Description
+        If Err.number Then sErr = sErr & vbCrLf & "ErrNr " & Err.number & " (&H" & Hex(Err.number) & "): " & Err.Description
         If Err.LastDllError Then sErr = sErr & vbCrLf & "DllErrNr: " & Err.LastDllError & ": " & WinApiError_ToStr(Err.LastDllError) '& Err.Description
         Dim LastError As Long: LastError = GetLastError
         If LastError Then sErr = sErr & vbCrLf & "LastError " & LastError & ": " & WinApiError_ToStr(LastError)
@@ -72,10 +72,10 @@ End Function
 
 Public Function WinApiError_ToStr(ByVal MessageID As Long) As String
     'MessageID e.g. hResult
-    Dim L As Long:   L = 512
-    Dim s As String: s = Space(L)
-    L = FormatMessageW(FORMAT_MESSAGE_FROM_SYSTEM Or FORMAT_MESSAGE_IGNORE_INSERTS, 0&, MessageID, 0&, StrPtr(s), L, ByVal 0&)
-    If L Then WinApiError_ToStr = Left$(s, L)
+    Dim l As Long:   l = 512
+    Dim s As String: s = Space(l)
+    l = FormatMessageW(FORMAT_MESSAGE_FROM_SYSTEM Or FORMAT_MESSAGE_IGNORE_INSERTS, 0&, MessageID, 0&, StrPtr(s), l, ByVal 0&)
+    If l Then WinApiError_ToStr = Left$(s, l)
 End Function
 
 Public Property Get LastError() As String
@@ -107,13 +107,8 @@ End Property
 '                            Optional bRetry As Boolean) As VbMsgBoxResult
 '    Dim TypeNameMe As String: TypeNameMe = TypeName(Me) '"ModuleName"
 '    If bRetry Then
-'
 '        ErrHandler = MessErrorRetry(TypeNameMe, FuncName, AddInfo, WinApiError, bErrLog)
-'
 '    Else
-'
 '        ErrHandler = MessError(TypeNameMe, FuncName, AddInfo, WinApiError, bLoud, bErrLog, vbDecor)
-'
 '    End If
-'
 'End Function

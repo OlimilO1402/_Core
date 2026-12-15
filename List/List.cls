@@ -165,10 +165,16 @@ Try: On Error GoTo Catch
         If deep Then
             If m_IsHashed And PreserveHashes Then
                 'For i = .LLBound To .UUBound
-                For i = 0 To .Count - 1
-                    Set obj = .Item(i)
-                    Me.Add obj.Clone(deep)
-                Next
+                If m_DataType = vbObject Then
+                    For i = 0 To .Count - 1
+                        Set obj = .Item(i)
+                        Me.Add obj.Clone(deep, PreserveHashes)
+                    Next
+                Else
+                    For i = 0 To .Count - 1
+                        Me.Add .Item(i)
+                    Next
+                End If
             Else
                 'For i = .LLBound To .UUBound
                 For i = 0 To .Count - 1
@@ -178,10 +184,16 @@ Try: On Error GoTo Catch
             End If
         Else
             'For i = .LLBound To .UUBound
-            For i = 0 To .Count - 1
-                Set obj = .Item(i)
-                Me.Add obj
-            Next
+            If m_DataType = vbObject Then
+                For i = 0 To .Count - 1
+                    Set obj = .Item(i)
+                    Me.Add obj
+                Next
+            Else
+                For i = 0 To .Count - 1
+                    Me.Add .Item(i)
+                Next
+            End If
         End If
         'Me.New_ .DataType, Other, .IsHashed
     End With
@@ -1909,17 +1921,12 @@ Private Function ErrHandler(ByVal FuncName As String, _
                             Optional bErrLog As Boolean = True, _
                             Optional vbDecor As VbMsgBoxStyle = vbOKCancel, _
                             Optional bRetry As Boolean) As VbMsgBoxResult
-
+    Dim TypeNameMe As String: TypeNameMe = TypeName(Me) '"ModuleName"
     If bRetry Then
-
-        ErrHandler = MessErrorRetry(TypeName(Me), FuncName, AddInfo, WinApiError, bErrLog)
-
+        ErrHandler = MessErrorRetry(TypeNameMe, FuncName, AddInfo, WinApiError, bErrLog)
     Else
-
-        ErrHandler = MessError(TypeName(Me), FuncName, AddInfo, WinApiError, bLoud, bErrLog, vbDecor)
-
+        ErrHandler = MessError(TypeNameMe, FuncName, AddInfo, WinApiError, bLoud, bErrLog, vbDecor)
     End If
-
 End Function
 
 ' ############################## '    Implements Stack    ' ############################## '

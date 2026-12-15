@@ -75,6 +75,9 @@ Try: On Error GoTo Catch
             Next
         End If
     End With
+    Exit Sub
+Catch:
+    ErrHandler "NewC"
 End Sub
 
 'Optional includingObjects As Boolean = False
@@ -679,4 +682,23 @@ End Sub
 '    m_Col.Remove Key1: m_Col.Add Obj1, Key1, i1
 '    m_Version = m_Version + CDec(1)
 'End Sub
+
+'copy this same function to every class, form or module
+'the name of the class or form will be added automatically
+'in standard-modules the function "TypeName(Me)" will not work, so simply replace it with the name of the Module
+' v ############################## v '   Local ErrHandler   ' v ############################## v '
+Private Function ErrHandler(ByVal FuncName As String, _
+                            Optional AddInfo As String, _
+                            Optional WinApiError, _
+                            Optional bLoud As Boolean = True, _
+                            Optional bErrLog As Boolean = True, _
+                            Optional vbDecor As VbMsgBoxStyle = vbOKCancel, _
+                            Optional bRetry As Boolean) As VbMsgBoxResult
+    Dim TypeNameMe As String: TypeNameMe = TypeName(Me) '"ModuleName"
+    If bRetry Then
+        ErrHandler = MessErrorRetry(TypeNameMe, FuncName, AddInfo, WinApiError, bErrLog)
+    Else
+        ErrHandler = MessError(TypeNameMe, FuncName, AddInfo, WinApiError, bLoud, bErrLog, vbDecor)
+    End If
+End Function
 
