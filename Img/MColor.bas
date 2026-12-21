@@ -102,7 +102,7 @@ Private m_CVR_CMYK_A As ColorValueRange
 Public Type HSLA
     H As Byte '0..239
     s As Byte '0..240
-    L As Byte '0..240
+    l As Byte '0..240
     A As Byte '0..255
 End Type
 
@@ -121,7 +121,7 @@ Private m_CVR_HSLA_A As ColorValueRange
 Public Type HSLAf
     H As Single '0..1
     s As Single '0..1
-    L As Single '0..1
+    l As Single '0..1
     A As Single '0..1
 End Type
 
@@ -150,7 +150,7 @@ Private m_CVR_HSV_A As ColorValueRange
 'End Type
 
 Public Type XYZ
-    x As Single '0..1
+    X As Single '0..1
     Y As Single '0..1
     z As Single '0..1
     A As Single '0..1
@@ -176,7 +176,7 @@ Private m_CVR_YCbCr_Cr As ColorValueRange
 Private m_CVR_YCbCr_A  As ColorValueRange
 
 Public Type CIELab
-    L  As Single ' 0 .. 100
+    l  As Single ' 0 .. 100
     aa As Single '-128 .. 128
     bb As Single '-128 .. 128
     A  As Single  '0..1
@@ -195,7 +195,7 @@ Public Enum CIELabLight
 End Enum
 
 Private Type XYZMatrix
-    x(0 To 2) As Single
+    X(0 To 2) As Single
     Y(0 To 2) As Single
     z(0 To 2) As Single
     r(0 To 2) As Single
@@ -210,7 +210,7 @@ Public Sub Init()
     'https://github.com/PitPik/colorPicker/blob/master/colors.js
     '// Observer = 2∞ (CIE 1931), Illuminant = D65
     With m
-        .x(0) = 0.4124564: .x(1) = 0.3575761:  .x(2) = 0.1804375
+        .X(0) = 0.4124564: .X(1) = 0.3575761:  .X(2) = 0.1804375
         .Y(0) = 0.2126729: .Y(1) = 0.7151522:  .Y(2) = 0.072175
         .z(0) = 0.0193339: .z(1) = 0.119192:   .z(2) = 0.9503041
         
@@ -414,14 +414,14 @@ End Function
 'Private Declare Sub ColorRGBToHLS Lib "shlwapi" (ByVal clrRGB As Long, ByRef pwHue As Integer, ByRef pwLuminance As Integer, ByRef pwSaturation As Integer)
 'Private Declare Function ColorHLSToRGB Lib "shlwapi" (ByVal wHue As Integer, ByVal wLuminance As Integer, ByVal wSaturation As Integer) As Long
 Public Function RGBA_ToHSLA(this As RGBA) As HSLA
-    Dim L As LngColor: L = RGBA_ToLngColor(this)
+    Dim l As LngColor: l = RGBA_ToLngColor(this)
     Dim iiH As Integer, iiL As Integer, iiS As Integer
     With RGBA_ToHSLA
         .A = this.A
-        ColorRGBToHLS L.Value, iiH, iiL, iiS
+        ColorRGBToHLS l.Value, iiH, iiL, iiS
         .H = CByte(iiH)
         .s = CByte(iiS)
-        .L = CByte(iiL)
+        .l = CByte(iiL)
     End With
 End Function
 
@@ -634,12 +634,12 @@ Public Function RGBAf_ToHSLAf(this As RGBAf) As HSLAf
     End With
     With RGBAf_ToHSLAf
         .A = this.A
-        .L = (MaxRGB + MinRGB) / 2
+        .l = (MaxRGB + MinRGB) / 2
         If MaxRGB = MinRGB Then
             .H = 0: .s = 0 'achromatic
         Else
             Dim Delta As Single: Delta = MaxRGB - MinRGB
-            If .L > 0.5 Then
+            If .l > 0.5 Then
                 .s = Delta / (2 - MaxRGB - MinRGB)
             Else
                 .s = Delta / (MaxRGB + MinRGB)
@@ -713,7 +713,7 @@ Function RGBAf_ToXYZ(this As RGBAf) As XYZ
     If b > n Then b = ((b + 0.055) / 1.055) ^ (2.4) Else b = b / 12.92
     
     With RGBAf_ToXYZ
-        .x = r * m.x(0) + G * m.x(1) + b * m.x(2)
+        .X = r * m.X(0) + G * m.X(1) + b * m.X(2)
         .Y = r * m.Y(0) + G * m.Y(1) + b * m.Y(2)
         .z = r * m.z(0) + G * m.z(1) + b * m.z(2)
         .A = this.A
@@ -900,16 +900,16 @@ End Function
 '    L As Byte '0..240
 '    A As Byte '0..255
 'End Type
-Public Function HSLA(ByVal H As Byte, ByVal s As Byte, ByVal L As Byte, ByVal A As Byte) As HSLA
-    With HSLA: .H = H: .s = s: .L = L: .A = A: End With
+Public Function HSLA(ByVal H As Byte, ByVal s As Byte, ByVal l As Byte, ByVal A As Byte) As HSLA
+    With HSLA: .H = H: .s = s: .l = l: .A = A: End With
 End Function
 
 Public Function HSLA_ToRGBA(this As HSLA) As RGBA
-    Dim L As LngColor
+    Dim l As LngColor
     With this
-        L.Value = ColorHLSToRGB(.H, .L, .s)
+        l.Value = ColorHLSToRGB(.H, .l, .s)
     End With
-    HSLA_ToRGBA = LngColor_ToRGBA(L)
+    HSLA_ToRGBA = LngColor_ToRGBA(l)
     HSLA_ToRGBA.A = this.A
 End Function
 Public Function HSLA_Read(this_out As HSLA, TB_H As TextBox, TB_S As TextBox, TB_L As TextBox, TB_A As TextBox, err_out As String) As Boolean
@@ -917,7 +917,7 @@ Public Function HSLA_Read(this_out As HSLA, TB_H As TextBox, TB_S As TextBox, TB
     With this_out
         s = TB_H.text: If Byte_TryParse(s, v) Then .H = MinByt(v, 240) Else err_out = s: Exit Function
         s = TB_S.text: If Byte_TryParse(s, v) Then .s = MinByt(v, 240) Else err_out = s: Exit Function
-        s = TB_L.text: If Byte_TryParse(s, v) Then .L = MinByt(v, 240) Else err_out = s: Exit Function
+        s = TB_L.text: If Byte_TryParse(s, v) Then .l = MinByt(v, 240) Else err_out = s: Exit Function
         s = TB_A.text: If Byte_TryParse(s, v) Then .A = v Else err_out = s: Exit Function
     End With
     HSLA_Read = True
@@ -926,7 +926,7 @@ Public Function HSLA_ToView(TBHSLA_H As TextBox, TBHSLA_S As TextBox, TBHSLA_L A
     With this
         TBHSLA_H.text = .H
         TBHSLA_S.text = .s
-        TBHSLA_L.text = .L
+        TBHSLA_L.text = .l
         TBHSLA_A.text = .A
     End With
 End Function
@@ -939,7 +939,7 @@ Public Function HSLA_ToHSLAf(this As HSLA) As HSLAf
     With HSLA_ToHSLAf
         .H = this.H / 240
         .s = this.s / 240
-        .L = this.L / 240
+        .l = this.l / 240
         .A = this.A / 255
     End With
 End Function
@@ -967,20 +967,20 @@ End Function
 '    L As Single '0..1
 '    A As Single '0..1
 'End Type
-Public Function HSLAf(ByVal H As Single, ByVal s As Single, ByVal L As Single, ByVal A As Single) As HSLAf
-    With HSLAf: .H = H: .s = s: .L = L: .A = A: End With
+Public Function HSLAf(ByVal H As Single, ByVal s As Single, ByVal l As Single, ByVal A As Single) As HSLAf
+    With HSLAf: .H = H: .s = s: .l = l: .A = A: End With
 End Function
 
 Public Function HSLAf_ToRGBAf(this As HSLAf) As RGBAf
     With this
         HSLAf_ToRGBAf.A = .A
         If .s = 0 Then 'achromatic
-            HSLAf_ToRGBAf.r = .L
-            HSLAf_ToRGBAf.G = .L
-            HSLAf_ToRGBAf.b = .L
+            HSLAf_ToRGBAf.r = .l
+            HSLAf_ToRGBAf.G = .l
+            HSLAf_ToRGBAf.b = .l
         Else
-            Dim q As Single: If .L < 0.5 Then q = .L * (1 + .s) Else q = .L + .s - .L * .s
-            Dim p As Single: p = 2 * .L - q
+            Dim q As Single: If .l < 0.5 Then q = .l * (1 + .s) Else q = .l + .s - .l * .s
+            Dim p As Single: p = 2 * .l - q
             HSLAf_ToRGBAf.r = Hue_ToRGB(p, q, .H + 1 / 3)
             HSLAf_ToRGBAf.G = Hue_ToRGB(p, q, .H)
             HSLAf_ToRGBAf.b = Hue_ToRGB(p, q, .H - 1 / 3)
@@ -1006,7 +1006,7 @@ Public Function HSLAf_Read(this_out As HSLAf, TB_H As TextBox, TB_S As TextBox, 
     With this_out
         s = TB_H.text: If Single_TryParse(s, v) Then .H = v Else err_out = s: Exit Function
         s = TB_S.text: If Single_TryParse(s, v) Then .s = v Else err_out = s: Exit Function
-        s = TB_L.text: If Single_TryParse(s, v) Then .L = v Else err_out = s: Exit Function
+        s = TB_L.text: If Single_TryParse(s, v) Then .l = v Else err_out = s: Exit Function
         s = TB_A.text: If Single_TryParse(s, v) Then .A = v Else err_out = s: Exit Function
     End With
     HSLAf_Read = True
@@ -1015,7 +1015,7 @@ Public Function HSLAf_ToView(TB_H As TextBox, TB_S As TextBox, TB_L As TextBox, 
     With this
         TB_H.text = Format(.H, m_CVR_HSLAf_H.FormatStr)
         TB_S.text = Format(.s, m_CVR_HSLAf_S.FormatStr)
-        TB_L.text = Format(.L, m_CVR_HSLAf_L.FormatStr)
+        TB_L.text = Format(.l, m_CVR_HSLAf_L.FormatStr)
         TB_A.text = Format(.A, m_CVR_HSLAf_A.FormatStr)
     End With
 End Function
@@ -1163,12 +1163,12 @@ End Function
 'End Type
 
 Public Function XYZ(ByVal aX As Single, ByVal aY As Single, ByVal aZ As Single, Optional ByVal aa As Single = 1!) As XYZ
-    With XYZ: .x = aX: .Y = aY: .z = aZ: .A = aa: End With
+    With XYZ: .X = aX: .Y = aY: .z = aZ: .A = aa: End With
 End Function
 Public Function XYZ_Read(this_out As XYZ, TB_X As TextBox, TB_Y As TextBox, TB_Z As TextBox, TB_A As TextBox, err_out As String) As Boolean
     Dim v As Single, s As String
     With this_out
-        s = TB_X.text: If Single_TryParse(s, v) Then .x = v Else err_out = s: Exit Function
+        s = TB_X.text: If Single_TryParse(s, v) Then .X = v Else err_out = s: Exit Function
         s = TB_Y.text: If Single_TryParse(s, v) Then .Y = v Else err_out = s: Exit Function
         s = TB_Z.text: If Single_TryParse(s, v) Then .z = v Else err_out = s: Exit Function
         s = TB_A.text: If Single_TryParse(s, v) Then .A = v Else err_out = s: Exit Function
@@ -1177,7 +1177,7 @@ Public Function XYZ_Read(this_out As XYZ, TB_X As TextBox, TB_Y As TextBox, TB_Z
 End Function
 Public Function XYZ_ToView(TB_X As TextBox, TB_Y As TextBox, TB_Z As TextBox, TB_A As TextBox, this As XYZ)
     With this
-        TB_X.text = Format(.x, m_CVR_XYZ_X.FormatStr)
+        TB_X.text = Format(.X, m_CVR_XYZ_X.FormatStr)
         TB_Y.text = Format(.Y, m_CVR_XYZ_Y.FormatStr)
         TB_Z.text = Format(.z, m_CVR_XYZ_Z.FormatStr)
         TB_A.text = Format(.A, m_CVR_XYZ_A.FormatStr)
@@ -1185,7 +1185,7 @@ Public Function XYZ_ToView(TB_X As TextBox, TB_Y As TextBox, TB_Z As TextBox, TB
 End Function
 
 Public Function XYZ_Euclidean(this As XYZ, other As XYZ) As Double
-    Dim dx As Double: dx = this.x - other.x
+    Dim dx As Double: dx = this.X - other.X
     Dim dY As Double: dY = this.Y - other.Y
     Dim dZ As Double: dZ = this.z - other.z
     XYZ_Euclidean = Math.Sqr(dx * dx + dY * dY + dZ * dZ)
@@ -1193,7 +1193,7 @@ End Function
 
 Public Function XYZ_ToRGBAf(this As XYZ) As RGBAf
     With this
-        Dim var_X As Single: var_X = .x '/ 100        '//X from 0 to  95.047      (Observer = 2∞, Illuminant = D65)
+        Dim var_X As Single: var_X = .X '/ 100        '//X from 0 to  95.047      (Observer = 2∞, Illuminant = D65)
         Dim var_Y As Single: var_Y = .Y '/ 100        '//Y from 0 to 100.000
         Dim var_Z As Single: var_Z = .z '/ 100        '//Z from 0 to 108.883
     End With
@@ -1245,14 +1245,14 @@ End Function
 Public Function XYZ_ToCIELab(this As XYZ, Optional lighttype As CIELabLight = CIELabLight.D65_2) As CIELab
     'https://de.wikipedia.org/wiki/Lab-Farbraum
     Dim n As XYZ: n = CIELabLights(lighttype)
-    Dim XXN As Double: If n.x <> 0 Then XXN = this.x / n.x
+    Dim XXN As Double: If n.X <> 0 Then XXN = this.X / n.X
     Dim YYN As Double: If n.Y <> 0 Then YYN = this.Y / n.Y
     Dim ZZN As Double: If n.z <> 0 Then ZZN = this.z / n.z
-    Dim root3_XXN As Double: If XXN < 216 / 24389 Then root3_XXN = 1 / 116 * (24389 / 27 * XXN + 16) Else root3_XXN = (this.x / n.x) ^ (1 / 3)
+    Dim root3_XXN As Double: If XXN < 216 / 24389 Then root3_XXN = 1 / 116 * (24389 / 27 * XXN + 16) Else root3_XXN = (this.X / n.X) ^ (1 / 3)
     Dim root3_YYN As Double: If YYN < 216 / 24389 Then root3_YYN = 1 / 116 * (24389 / 27 * YYN + 16) Else root3_YYN = (this.Y / n.Y) ^ (1 / 3)
     Dim root3_ZZN As Double: If ZZN < 216 / 24389 Then root3_ZZN = 1 / 116 * (24389 / 27 * ZZN + 16) Else root3_ZZN = (this.z / n.z) ^ (1 / 3)
     With XYZ_ToCIELab
-        .L = 116 * root3_YYN - 16
+        .l = 116 * root3_YYN - 16
         .aa = 500 * (root3_XXN - root3_YYN)
         .bb = 200 * (root3_YYN - root3_ZZN)
         .A = this.A
@@ -1285,13 +1285,13 @@ End Function
 '    a  As Single  '0..1
 'End Type
 
-Public Function CIELab(ByVal L As Single, ByVal aa As Single, ByVal bb As Single) As CIELab
-    With CIELab: .L = L: .aa = aa: .bb = bb: .A = 1: End With
+Public Function CIELab(ByVal l As Single, ByVal aa As Single, ByVal bb As Single) As CIELab
+    With CIELab: .l = l: .aa = aa: .bb = bb: .A = 1: End With
 End Function
 Public Function CIELab_Read(this_out As CIELab, TB_L As TextBox, TB_aa As TextBox, TB_bb As TextBox, TB_A As TextBox, err_out As String) As Boolean
     Dim v As Single, s As String
     With this_out
-        s = TB_L.text:  If Single_TryParse(s, v) Then .L = v Else err_out = s:  Exit Function
+        s = TB_L.text:  If Single_TryParse(s, v) Then .l = v Else err_out = s:  Exit Function
         s = TB_aa.text: If Single_TryParse(s, v) Then .aa = v Else err_out = s: Exit Function
         s = TB_bb.text: If Single_TryParse(s, v) Then .bb = v Else err_out = s: Exit Function
         s = TB_A.text:  If Single_TryParse(s, v) Then .A = v Else err_out = s:  Exit Function
@@ -1300,16 +1300,16 @@ Public Function CIELab_Read(this_out As CIELab, TB_L As TextBox, TB_aa As TextBo
 End Function
 Public Function CIELab_ToView(TB_L As TextBox, TB_aa As TextBox, TB_bb As TextBox, TB_A As TextBox, this As CIELab)
     With this
-        TB_L.text = Format(.L, m_CVR_CIELab_L.FormatStr)
+        TB_L.text = Format(.l, m_CVR_CIELab_L.FormatStr)
         TB_aa.text = Format(.aa, m_CVR_CIELab_aa.FormatStr)
         TB_bb.text = Format(.bb, m_CVR_CIELab_bb.FormatStr)
         TB_A.text = Format(.A, m_CVR_CIELab_A.FormatStr)
     End With
 End Function
 
-Function CIELabLight_ToStr(ByVal L As CIELabLight) As String
+Function CIELabLight_ToStr(ByVal l As CIELabLight) As String
     Dim s As String
-    Select Case L
+    Select Case l
     Case CIELabLight.D50_2:  s = "D-50 2∞"
     Case CIELabLight.D65_2:  s = "D-65 2∞"
     Case CIELabLight.D50_10: s = "D-50 10∞"
@@ -1319,12 +1319,12 @@ Function CIELabLight_ToStr(ByVal L As CIELabLight) As String
 End Function
 
 Public Sub CIELabLight_ToCmb(aCBLB As ComboBox)
-    Dim i As Long, L As CIELabLight
+    Dim i As Long, l As CIELabLight
     With aCBLB
         .Clear
         For i = 0 To 3
-            L = i
-            .AddItem CIELabLight_ToStr(L)
+            l = i
+            .AddItem CIELabLight_ToStr(l)
         Next
         .ListIndex = 3
     End With
@@ -1338,21 +1338,70 @@ End Sub
 'https://stackoverflow.com/questions/58973890/lab-to-xyz-and-xyz-to-rgb-color-space-conversion-algorithm
 'https://stackoverflow.com/questions/58952430/rgb-xyz-and-xyz-lab-color-space-conversion-algorithm
 Public Function CIELab_ToXYZ(this As CIELab, Optional ByVal lighttype As CIELabLight = CIELabLight.D65_2) As XYZ
-    With this
-        Dim var_Y As Single: var_Y = (.L + 16) / 116
-        Dim var_X As Single: var_X = .aa / 500 + var_Y
-        Dim var_Z As Single: var_Z = var_Y - .bb / 200
-    End With
+'    With this
+'        Dim var_Y As Single: var_Y = (.l + 16) / 116
+'        Dim var_X As Single: var_X = .aa / 500 + var_Y
+'        Dim var_Z As Single: var_Z = var_Y - .bb / 200
+'    End With
+'
+'    If (var_Y ^ 3 > 0.008856) Then var_Y = var_Y ^ 3 Else var_Y = (var_Y - 16 / 116) / 7.787
+'    If (var_X ^ 3 > 0.008856) Then var_X = var_X ^ 3 Else var_X = (var_X - 16 / 116) / 7.787
+'    If (var_Z ^ 3 > 0.008856) Then var_Z = var_Z ^ 3 Else var_Z = (var_Z - 16 / 116) / 7.787
+'
+'    With CIELab_ToXYZ
+'        .X = CIELabLights(lighttype).X * var_X  '//ref_X =  95.047     Observer= 2∞, Illuminant= D65
+'        .Y = CIELabLights(lighttype).Y * var_Y  '//ref_Y = 100.000
+'        .z = CIELabLights(lighttype).z * var_Z  '//ref_Z = 108.883
+'    End With
 
-    If (var_Y ^ 3 > 0.008856) Then var_Y = var_Y ^ 3 Else var_Y = (var_Y - 16 / 116) / 7.787
-    If (var_X ^ 3 > 0.008856) Then var_X = var_X ^ 3 Else var_X = (var_X - 16 / 116) / 7.787
-    If (var_Z ^ 3 > 0.008856) Then var_Z = var_Z ^ 3 Else var_Z = (var_Z - 16 / 116) / 7.787
-
-    With CIELab_ToXYZ
-        .x = CIELabLights(lighttype).x * var_X  '//ref_X =  95.047     Observer= 2∞, Illuminant= D65
-        .Y = CIELabLights(lighttype).Y * var_Y  '//ref_Y = 100.000
-        .z = CIELabLights(lighttype).z * var_Z  '//ref_Z = 108.883
+    Dim refXYZ As XYZ: refXYZ = CIELabLights(lighttype)
+    With refXYZ
+        Dim refX As Double: refX = .X '* 100
+        Dim refY As Double: refY = .Y '* 100
+        Dim refZ As Double: refZ = .z '* 100
     End With
+    
+    Dim XYZ As XYZ
+    ' CIE-Konstanten (exakte Br¸che: 216/24389 und 24389/27)
+    Const epsilon As Double = 8.85645167903563E-03
+    Const kappa   As Double = 903.296296296296
+    
+    ' Zwischenwerte berechnen (mit Double f¸r hˆhere Rechengenauigkeit)
+    Dim fy As Double, fx As Double, fz As Double
+    fy = (CDbl(this.l) + 16#) / 116#
+    fx = (CDbl(this.aa) / 500#) + fy
+    fz = fy - (CDbl(this.bb) / 200#)
+    
+    Dim xr As Double, yr As Double, zr As Double
+    
+    ' X-Wert berechnen
+    If (fx ^ 3) > epsilon Then
+        xr = fx ^ 3
+    Else
+        xr = (116# * fx - 16#) / kappa
+    End If
+    
+    ' Y-Wert berechnen
+    If CDbl(this.l) > (kappa * epsilon) Then
+        yr = ((CDbl(this.l) + 16#) / 116#) ^ 3
+    Else
+        yr = CDbl(this.l) / kappa
+    End If
+    
+    ' Z-Wert berechnen
+    If (fz ^ 3) > epsilon Then
+        zr = fz ^ 3
+    Else
+        zr = (116# * fz - 16#) / kappa
+    End If
+    
+    ' Mit Referenzweiﬂ multiplizieren und als Single speichern
+    XYZ.X = CSng(xr * refX) ' X
+    XYZ.Y = CSng(yr * refY) ' Y
+    XYZ.z = CSng(zr * refZ) ' Z
+    
+    CIELab_ToXYZ = XYZ
+    
 End Function
 
 Public Function CIELab_ToRGBAf(this As CIELab, Optional ByVal lighttype As CIELabLight = CIELabLight.D65_2) As RGBAf
