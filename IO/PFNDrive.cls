@@ -59,12 +59,12 @@ End Sub
 '    Set PFNDrive = New PFNDrive: PFNDrive.New_ aLetter
 'End Function
 
-Public Sub NewC(Other As PFNDrive)
-    With Other: m_IsUNC = .IsUNC: m_ServerOrIP = .ServerNameOrIP: m_FreeName = .FreeDir: m_DL = AscW(.DriveLetter): m_DT = .DriveType: End With
+Public Sub NewC(other As PFNDrive, Optional deep As Boolean = False)
+    With other: m_IsUNC = .IsUNC: m_ServerOrIP = .ServerNameOrIP: m_FreeName = .FreeDir: m_DL = AscW(.DriveLetter): m_DT = .DriveType: End With
 End Sub
 
-Public Function Clone() As PFNDrive
-    Set Clone = New PFNDrive: Clone.NewC Me
+Public Function Clone(Optional deep As Boolean = False) As PFNDrive
+    Set Clone = New PFNDrive: Clone.NewC Me, deep
 End Function
 
 Public Property Get Name() As String
@@ -128,8 +128,8 @@ Public Property Get Files() As List 'Of PathFileName
 End Property
 
 ' v ############################## v '    Implements PFNDirectory   ' v ############################## v '
-Private Function PFNDirectory_Clone() As PFNDirectory
-    Set PFNDirectory_Clone = Me.Clone
+Private Function PFNDirectory_Clone(Optional deep As Boolean = False) As PFNDirectory
+    Set PFNDirectory_Clone = Me.Clone(deep)
 End Function
 
 Private Property Get PFNDirectory_Count() As Long
@@ -140,8 +140,8 @@ Private Function PFNDirectory_Filter(ByVal SemicolonSepExts As String, Optional 
     Set PFNDirectory_Filter = m_Base.Filter(SemicolonSepExts, AllSubDirs)
 End Function
 
-Private Sub PFNDirectory_NewC(Other As PFNDirectory)
-    Me.NewC Other
+Private Sub PFNDirectory_NewC(other As PFNDirectory, Optional deep As Boolean = False)
+    Me.NewC other, deep
 End Sub
 
 Private Property Get PFNDirectory_PathFileName(ByVal index As Long) As PathFileName

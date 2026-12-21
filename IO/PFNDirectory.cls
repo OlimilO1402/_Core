@@ -112,7 +112,7 @@ Friend Sub New_(aRoot As PFNDirectory, Name As String)
     Set m_Root = aRoot:       m_Name = Name
 End Sub
 
-Public Sub NewC(other As PFNDirectory)
+Public Sub NewC(other As PFNDirectory, Optional deep As Boolean = False)
     With other
         m_Name = .Name
         If Not .Root Is Nothing Then Set m_Root = .Root.Clone
@@ -121,9 +121,9 @@ Public Sub NewC(other As PFNDirectory)
     End With
 End Sub
 
-Public Function Clone() As PFNDirectory
+Public Function Clone(Optional deep As Boolean = False) As PFNDirectory
 'Public Function Clone(Optional ByVal deep As Boolean = False) As PFNDirectory
-    Set Clone = New PFNDirectory: Clone.NewC Me ', True
+    Set Clone = New PFNDirectory: Clone.NewC Me, deep
 End Function
 
 'copy to MNew
@@ -177,10 +177,12 @@ Public Property Get Count() As Long
 End Property
 
 Public Property Get Directories() As List 'Of PFNDirectory
+    If m_Dirs Is Nothing Then Set m_Dirs = MNew.List(vbObject)
     Set Directories = m_Dirs
 End Property
 
 Public Property Get Files() As List 'Of PathFileName
+    If m_Files Is Nothing Then Set m_Files = MNew.List(vbObject)
     Set Files = m_Files
 End Property
 Friend Property Set Files(ByVal ListOfPathFileName As List)
@@ -326,15 +328,10 @@ Private Function ErrHandler(ByVal FuncName As String, _
                             Optional bErrLog As Boolean = True, _
                             Optional vbDecor As VbMsgBoxStyle = vbOKCancel, _
                             Optional bRetry As Boolean) As VbMsgBoxResult
-
+    Dim TypeNameMe As String: TypeNameMe = TypeName(Me) '"ModuleName"
     If bRetry Then
-
         ErrHandler = MessErrorRetry(TypeName(Me), FuncName, AddInfo, WinApiError, bErrLog)
-
     Else
-
         ErrHandler = MessError(TypeName(Me), FuncName, AddInfo, WinApiError, bLoud, bErrLog, vbDecor)
-
     End If
-
 End Function
