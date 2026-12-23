@@ -78,7 +78,7 @@ End Enum
     Private Declare Function MultiByteToWideChar Lib "kernel32" (ByVal CodePage As Long, ByVal dwFlags As Long, ByVal lpMultiByteStr As LongPtr, ByVal cbMultiByte As Long, ByVal lpWideCharStr As LongPtr, ByVal cchWideChar As Long) As Long
     Private Declare Function lstrlenW Lib "kernel32" (ByVal lpString As LongPtr) As Long
     Private Declare Function lstrcpyW Lib "kernel32" (ByVal pDst As LongPtr, ByVal pSrc As LongPtr) As Long
-    Private Declare Function MessageBoxW Lib "user32" (ByVal hWnd As LongPtr, ByVal lpText As LongPtr, ByVal lpCaption As LongPtr, ByVal wType As Long) As Long
+    Private Declare Function MessageBoxW Lib "user32" (ByVal hwnd As LongPtr, ByVal lpText As LongPtr, ByVal lpCaption As LongPtr, ByVal wType As Long) As Long
     Private Declare Sub CoTaskMemFree Lib "ole32" (ByVal pv As LongPtr)
     Private Declare Sub RtlMoveMemory Lib "kernel32" (ByRef pDst As Any, ByRef pSrc As Any, ByVal BytLen As Long)
 #End If
@@ -366,9 +366,9 @@ Public Function RecursiveReplaceSL(ByVal Expression As String, ByVal Find As Str
     'Uses RecursiveReplace to replace "Find" by "Replace" in a part of "Expression" that starts with "Start" with the length of "Length"
     'check input parameters return early if necessary
     If Length < 0 And Start = 1 Then RecursiveReplaceSL = RecursiveReplace(Expression, Find, Replace): Exit Function
-    Dim le As Long: le = Len(Expression)
-    If Start < 1 Or le < Start Then Exit Function 'return nothing
-    If Length < 1 Or le < Start + Length Then Length = le - Start + 1
+    Dim LE As Long: LE = Len(Expression)
+    If Start < 1 Or LE < Start Then Exit Function 'return nothing
+    If Length < 1 Or LE < Start + Length Then Length = LE - Start + 1
     
     Dim sl As String: sl = Left$(Expression, Start - 1)
     Dim sm As String: sm = Mid$(Expression, Start, Length)
@@ -448,17 +448,17 @@ Public Function Byte_TryParseMess(ByVal Value As String, ByVal mess As String, B
     If Not Byte_TryParseMess Then MsgBox Replace(Replace(mess, "<value>", Value), "<datatype>", VBVarType_ToStr(VbVarType.vbByte))
 End Function
 
-Public Function Byte_TryParseValidate(ByVal NewValue As String, ByVal mess As String, ByVal sFormat As String, ByRef bIsOK_out As Boolean, ByRef OldValueIn_NewValueOut As Byte) As String
-    bIsOK_out = Byte_TryParse(NewValue, OldValueIn_NewValueOut)
+Public Function Byte_TryParseValidate(ByVal newValue As String, ByVal mess As String, ByVal sFormat As String, ByRef bIsOK_out As Boolean, ByRef OldValueIn_NewValueOut As Byte) As String
+    bIsOK_out = Byte_TryParse(newValue, OldValueIn_NewValueOut)
     If bIsOK_out Then
         'OldValueIn_NewValueOut now has changed to the new value because user gave a valid value in NewValue
         Byte_TryParseValidate = IIf(Len(sFormat), Format(OldValueIn_NewValueOut, sFormat), OldValueIn_NewValueOut)
         Exit Function
     End If
-    mess = mess & IIf(Len(mess), vbCrLf, "") & Replace(Replace(m_ValidateMsg, "<value>", NewValue), "<datatype>", VBVarType_ToStr(VbVarType.vbByte))
+    mess = mess & IIf(Len(mess), vbCrLf, "") & Replace(Replace(m_ValidateMsg, "<value>", newValue), "<datatype>", VBVarType_ToStr(VbVarType.vbByte))
     If MsgBox(mess, vbOKCancel) = VbMsgBoxResult.vbOK Then
         'give back the users faulty new value, so user gets the chance to correct it
-        Byte_TryParseValidate = NewValue
+        Byte_TryParseValidate = newValue
         Exit Function
     End If
     'give back the valid  old value, at least it was a valid Double value
@@ -480,17 +480,17 @@ Public Function Integer_TryParseMess(ByVal Value As String, ByVal mess As String
     If Not Integer_TryParseMess Then MsgBox Replace(Replace(mess, "<value>", Value), "<datatype>", VBVarType_ToStr(VbVarType.vbInteger))
 End Function
 
-Public Function Integer_TryParseValidate(ByVal NewValue As String, ByVal mess As String, ByVal sFormat As String, ByRef bIsOK_out As Boolean, ByRef OldValueIn_NewValueOut As Integer) As String
-    bIsOK_out = Integer_TryParse(NewValue, OldValueIn_NewValueOut)
+Public Function Integer_TryParseValidate(ByVal newValue As String, ByVal mess As String, ByVal sFormat As String, ByRef bIsOK_out As Boolean, ByRef OldValueIn_NewValueOut As Integer) As String
+    bIsOK_out = Integer_TryParse(newValue, OldValueIn_NewValueOut)
     If bIsOK_out Then
         'OldValueIn_NewValueOut now has changed to the new value because user gave a valid value in NewValue
         Integer_TryParseValidate = IIf(Len(sFormat), Format(OldValueIn_NewValueOut, sFormat), OldValueIn_NewValueOut)
         Exit Function
     End If
-    mess = mess & IIf(Len(mess), vbCrLf, "") & Replace(Replace(m_ValidateMsg, "<value>", NewValue), "<datatype>", VBVarType_ToStr(VbVarType.vbInteger))
+    mess = mess & IIf(Len(mess), vbCrLf, "") & Replace(Replace(m_ValidateMsg, "<value>", newValue), "<datatype>", VBVarType_ToStr(VbVarType.vbInteger))
     If MsgBox(mess, vbOKCancel) = VbMsgBoxResult.vbOK Then
         'give back the users faulty new value, so user gets the chance to correct it
-        Integer_TryParseValidate = NewValue
+        Integer_TryParseValidate = newValue
         Exit Function
     End If
     'give back the valid  old value, at least it was a valid Double value
@@ -515,17 +515,17 @@ Public Function Boolean_TryParseMess(ByVal Value As String, ByVal mess As String
     If Not Boolean_TryParseMess Then MsgBox Replace(Replace(mess, "<value>", Value), "<datatype>", VBVarType_ToStr(VbVarType.vbBoolean))
 End Function
 
-Public Function Boolean_TryParseValidate(ByVal NewValue As String, ByVal mess As String, ByVal sFormat As String, ByRef bIsOK_out As Boolean, ByRef OldValueIn_NewValueOut As Boolean) As String
-    bIsOK_out = Boolean_TryParse(NewValue, OldValueIn_NewValueOut)
+Public Function Boolean_TryParseValidate(ByVal newValue As String, ByVal mess As String, ByVal sFormat As String, ByRef bIsOK_out As Boolean, ByRef OldValueIn_NewValueOut As Boolean) As String
+    bIsOK_out = Boolean_TryParse(newValue, OldValueIn_NewValueOut)
     If bIsOK_out Then
         'OldValueIn_NewValueOut now has changed to the new value because user gave a valid value in NewValue
         Boolean_TryParseValidate = IIf(Len(sFormat), Format(OldValueIn_NewValueOut, sFormat), OldValueIn_NewValueOut)
         Exit Function
     End If
-    mess = mess & IIf(Len(mess), vbCrLf, "") & Replace(Replace(m_ValidateMsg, "<value>", NewValue), "<datatype>", VBVarType_ToStr(VbVarType.vbBoolean))
+    mess = mess & IIf(Len(mess), vbCrLf, "") & Replace(Replace(m_ValidateMsg, "<value>", newValue), "<datatype>", VBVarType_ToStr(VbVarType.vbBoolean))
     If MsgBox(mess, vbOKCancel) = VbMsgBoxResult.vbOK Then
         'give back the users faulty new value, so user gets the chance to correct it
-        Boolean_TryParseValidate = NewValue
+        Boolean_TryParseValidate = newValue
         Exit Function
     End If
     'give back the valid  old value, at least it was a valid Double value
@@ -547,17 +547,17 @@ Public Function Long_TryParseMess(ByVal Value As String, ByVal mess As String, B
     If Not Long_TryParseMess Then MsgBox Replace(Replace(mess, "<value>", Value), "<datatype>", VBVarType_ToStr(VbVarType.vbLong))
 End Function
 
-Public Function Long_TryParseValidate(ByVal NewValue As String, ByVal mess As String, ByVal sFormat As String, ByRef bIsOK_out As Boolean, ByRef OldValueIn_NewValueOut As Long) As String
-    bIsOK_out = Long_TryParse(NewValue, OldValueIn_NewValueOut)
+Public Function Long_TryParseValidate(ByVal newValue As String, ByVal mess As String, ByVal sFormat As String, ByRef bIsOK_out As Boolean, ByRef OldValueIn_NewValueOut As Long) As String
+    bIsOK_out = Long_TryParse(newValue, OldValueIn_NewValueOut)
     If bIsOK_out Then
         'OldValueIn_NewValueOut now has changed to the new value because user gave a valid value in NewValue
         Long_TryParseValidate = IIf(Len(sFormat), Format(OldValueIn_NewValueOut, sFormat), OldValueIn_NewValueOut)
         Exit Function
     End If
-    mess = mess & IIf(Len(mess), vbCrLf, "") & Replace(Replace(m_ValidateMsg, "<value>", NewValue), "<datatype>", VBVarType_ToStr(VbVarType.vbLong))
+    mess = mess & IIf(Len(mess), vbCrLf, "") & Replace(Replace(m_ValidateMsg, "<value>", newValue), "<datatype>", VBVarType_ToStr(VbVarType.vbLong))
     If MsgBox(mess, vbOKCancel) = VbMsgBoxResult.vbOK Then
         'give back the users faulty new value, so user gets the chance to correct it
-        Long_TryParseValidate = NewValue
+        Long_TryParseValidate = newValue
         Exit Function
     End If
     'give back the valid  old value, at least it was a valid Double value
@@ -592,17 +592,17 @@ Catch:
 #End If
 
 #If VBA7 Then
-    Public Function LongLong_TryParseValidate(ByVal NewValue As String, ByVal mess As String, ByVal sFormat As String, ByRef bIsOK_out As Boolean, ByRef OldValueIn_NewValueOut As LongLong) As String
-        bIsOK_out = LongLong_TryParse(NewValue, OldValueIn_NewValueOut)
+    Public Function LongLong_TryParseValidate(ByVal newValue As String, ByVal mess As String, ByVal sFormat As String, ByRef bIsOK_out As Boolean, ByRef OldValueIn_NewValueOut As LongLong) As String
+        bIsOK_out = LongLong_TryParse(newValue, OldValueIn_NewValueOut)
         If bIsOK_out Then
             'OldValueIn_NewValueOut now has changed to the new value because user gave a valid value in NewValue
             LongLong_TryParseValidate = IIf(Len(sFormat), Format(OldValueIn_NewValueOut, sFormat), OldValueIn_NewValueOut)
             Exit Function
         End If
-        mess = mess & IIf(Len(mess), vbCrLf, "") & Replace(Replace(m_ValidateMsg, "<value>", NewValue), "<datatype>", VBVarType_ToStr(VbVarType.vbLongLong))
+        mess = mess & IIf(Len(mess), vbCrLf, "") & Replace(Replace(m_ValidateMsg, "<value>", newValue), "<datatype>", VBVarType_ToStr(VbVarType.vbLongLong))
         If MsgBox(mess, vbOKCancel) = VbMsgBoxResult.vbOK Then
             'give back the users faulty new value, so user gets the chance to correct it
-            LongLong_TryParseValidate = NewValue
+            LongLong_TryParseValidate = newValue
             Exit Function
         End If
         'give back the valid  old value, at least it was a valid Double value
@@ -630,17 +630,17 @@ Public Function Single_TryParseMess(ByVal Value As String, ByVal mess As String,
     If Not Single_TryParseMess Then MsgBox Replace(Replace(mess, "<value>", Value), "<datatype>", VBVarType_ToStr(VbVarType.vbSingle))
 End Function
 
-Public Function Single_TryParseValidate(ByVal NewValue As String, ByVal mess As String, ByVal sFormat As String, ByRef bIsOK_out As Boolean, ByRef OldValueIn_NewValueOut As Single) As String
-    bIsOK_out = Single_TryParse(NewValue, OldValueIn_NewValueOut)
+Public Function Single_TryParseValidate(ByVal newValue As String, ByVal mess As String, ByVal sFormat As String, ByRef bIsOK_out As Boolean, ByRef OldValueIn_NewValueOut As Single) As String
+    bIsOK_out = Single_TryParse(newValue, OldValueIn_NewValueOut)
     If bIsOK_out Then
         'OldValueIn_NewValueOut now has changed to the new value because user gave a valid value in NewValue
         Single_TryParseValidate = IIf(Len(sFormat), Format(OldValueIn_NewValueOut, sFormat), OldValueIn_NewValueOut)
         Exit Function
     End If
-    mess = mess & IIf(Len(mess), vbCrLf, "") & Replace(Replace(m_ValidateMsg, "<value>", NewValue), "<datatype>", VBVarType_ToStr(VbVarType.vbSingle))
+    mess = mess & IIf(Len(mess), vbCrLf, "") & Replace(Replace(m_ValidateMsg, "<value>", newValue), "<datatype>", VBVarType_ToStr(VbVarType.vbSingle))
     If MsgBox(mess, vbOKCancel) = VbMsgBoxResult.vbOK Then
         'give back the users faulty new value, so user gets the chance to correct it
-        Single_TryParseValidate = NewValue
+        Single_TryParseValidate = newValue
         Exit Function
     End If
     'give back the valid  old value, at least it was a valid Double value
@@ -676,17 +676,17 @@ Public Function Double_TryParseMess(ByVal Value As String, ByVal mess As String,
     If Not Double_TryParseMess Then MsgBox Replace(Replace(mess, "<value>", Value), "<datatype>", VBVarType_ToStr(VbVarType.vbDouble))
 End Function
 
-Public Function Double_TryParseValidate(ByVal NewValue As String, ByVal mess As String, ByVal sFormat As String, ByRef bIsOK_out As Boolean, ByRef OldValueIn_NewValueOut As Double) As String
-    bIsOK_out = Double_TryParse(NewValue, OldValueIn_NewValueOut)
+Public Function Double_TryParseValidate(ByVal newValue As String, ByVal mess As String, ByVal sFormat As String, ByRef bIsOK_out As Boolean, ByRef OldValueIn_NewValueOut As Double) As String
+    bIsOK_out = Double_TryParse(newValue, OldValueIn_NewValueOut)
     If bIsOK_out Then
         'OldValueIn_NewValueOut now has changed to the new value because user gave a valid value in NewValue
         Double_TryParseValidate = IIf(Len(sFormat), Format(OldValueIn_NewValueOut, sFormat), OldValueIn_NewValueOut)
         Exit Function
     End If
-    mess = mess & IIf(Len(mess), vbCrLf, "") & Replace(Replace(m_ValidateMsg, "<value>", NewValue), "<datatype>", VBVarType_ToStr(VbVarType.vbDouble))
+    mess = mess & IIf(Len(mess), vbCrLf, "") & Replace(Replace(m_ValidateMsg, "<value>", newValue), "<datatype>", VBVarType_ToStr(VbVarType.vbDouble))
     If MsgBox(mess, vbOKCancel) = VbMsgBoxResult.vbOK Then
         'give back the users faulty new value, so user gets the chance to correct it
-        Double_TryParseValidate = NewValue
+        Double_TryParseValidate = newValue
         Exit Function
     End If
     'give back the valid  old value, at least it was a valid Double value
@@ -715,17 +715,17 @@ Public Function Date_TryParseMess(ByVal Value As String, ByVal mess As String, B
     If Not Date_TryParseMess Then MsgBox Replace(Replace(mess, "<value>", Value), "<datatype>", VBVarType_ToStr(VbVarType.vbDate))
 End Function
 
-Public Function Date_TryParseValidate(ByVal NewValue As String, ByVal mess As String, ByVal sFormat As String, ByRef bIsOK_out As Boolean, ByRef OldValueIn_NewValueOut As Date) As String
-    bIsOK_out = Date_TryParse(NewValue, OldValueIn_NewValueOut)
+Public Function Date_TryParseValidate(ByVal newValue As String, ByVal mess As String, ByVal sFormat As String, ByRef bIsOK_out As Boolean, ByRef OldValueIn_NewValueOut As Date) As String
+    bIsOK_out = Date_TryParse(newValue, OldValueIn_NewValueOut)
     If bIsOK_out Then
         'OldValueIn_NewValueOut now has changed to the new value because user gave a valid value in NewValue
         Date_TryParseValidate = IIf(Len(sFormat), Format(OldValueIn_NewValueOut, sFormat), OldValueIn_NewValueOut)
         Exit Function
     End If
-    mess = mess & IIf(Len(mess), vbCrLf, "") & Replace(Replace(m_ValidateMsg, "<value>", NewValue), "<datatype>", VBVarType_ToStr(VbVarType.vbDate))
+    mess = mess & IIf(Len(mess), vbCrLf, "") & Replace(Replace(m_ValidateMsg, "<value>", newValue), "<datatype>", VBVarType_ToStr(VbVarType.vbDate))
     If MsgBox(mess, vbOKCancel) = VbMsgBoxResult.vbOK Then
         'give back the users faulty new value, so user gets the chance to correct it
-        Date_TryParseValidate = NewValue
+        Date_TryParseValidate = newValue
         Exit Function
     End If
     'give back the valid  old value, at least it was a valid Date value
@@ -750,17 +750,17 @@ Public Function Currency_TryParseMess(ByVal Value As String, ByVal mess As Strin
     If Not Currency_TryParseMess Then MsgBox Replace(Replace(mess, "<value>", Value), "<datatype>", VBVarType_ToStr(VbVarType.vbCurrency))
 End Function
 
-Public Function Currency_TryParseValidate(ByVal NewValue As String, ByVal mess As String, ByVal sFormat As String, ByRef bIsOK_out As Boolean, ByRef OldValueIn_NewValueOut As Currency) As String
-    bIsOK_out = Currency_TryParse(NewValue, OldValueIn_NewValueOut)
+Public Function Currency_TryParseValidate(ByVal newValue As String, ByVal mess As String, ByVal sFormat As String, ByRef bIsOK_out As Boolean, ByRef OldValueIn_NewValueOut As Currency) As String
+    bIsOK_out = Currency_TryParse(newValue, OldValueIn_NewValueOut)
     If bIsOK_out Then
         'OldValueIn_NewValueOut now has changed to the new value because user gave a valid value in NewValue
         Currency_TryParseValidate = IIf(Len(sFormat), Format(OldValueIn_NewValueOut, sFormat), OldValueIn_NewValueOut)
         Exit Function
     End If
-    mess = mess & IIf(Len(mess), vbCrLf, "") & Replace(Replace(m_ValidateMsg, "<value>", NewValue), "<datatype>", VBVarType_ToStr(VbVarType.vbCurrency))
+    mess = mess & IIf(Len(mess), vbCrLf, "") & Replace(Replace(m_ValidateMsg, "<value>", newValue), "<datatype>", VBVarType_ToStr(VbVarType.vbCurrency))
     If MsgBox(mess, vbOKCancel) = VbMsgBoxResult.vbOK Then
         'give back the users faulty new value, so user gets the chance to correct it
-        Currency_TryParseValidate = NewValue
+        Currency_TryParseValidate = newValue
         Exit Function
     End If
     'give back the valid  old value, at least it was a valid Currency value
@@ -1088,7 +1088,7 @@ Try: On Error GoTo Catch
     End If
     If Not IsBin(s) Then Exit Function
     If 32 < l Then Exit Function
-    Dim i As Long, n As Long: n = Min(l, 31)
+    Dim i As Long, n As Long: n = MMath.Min(l, 31)
     Dim v As Long
     For i = 0 To n - 1
         If Mid(s, l - i, 1) = "1" Then v = v + 2 ^ i
@@ -1189,7 +1189,7 @@ Public Function CheckType(ByVal s As String, ByVal vt As VbVarType, Value_out) A
 
     Select Case vt
     Case VbVarType.vbByte:        Dim bytval As Byte:     CheckType = Byte_TryParse(s, bytval):      Value_out = bytval
-    Case VbVarType.vbInteger:     Dim intVal As Integer:  CheckType = Integer_TryParse(s, intVal):   Value_out = intVal
+    Case VbVarType.vbInteger:     Dim IntVal As Integer:  CheckType = Integer_TryParse(s, IntVal):   Value_out = IntVal
     Case VbVarType.vbBoolean:     Dim BolVal As Boolean:  CheckType = Boolean_TryParse(s, BolVal):   Value_out = BolVal
     Case VbVarType.vbLong:        Dim LngVal As Long:     CheckType = Long_TryParse(s, LngVal):      Value_out = LngVal
     Case 20:
@@ -1719,7 +1719,7 @@ End Function
 '?IndexOf("Dies ist ein String", "ein", 1) = 9
 '?IndexOf("Dies ist ein String", "ein", 2) = 9
 '?IndexOf("Dies ist ein String", "en", 2) = -1
-Public Function IndexOf(s As String, ByVal Value As String, Optional ByVal startIndex As Long = 0, Optional ByVal Count As Long = -1, Optional ByVal Compare As VbCompareMethod = vbBinaryCompare) As Long
+Public Function IndexOf(s As String, ByVal Value As String, Optional ByVal startIndex As Long = 0, Optional ByVal Count As Long = -1, Optional ByVal compare As VbCompareMethod = vbBinaryCompare) As Long
 'Gibt den Null-basierten Index des ersten Vorkommens der angegebenen Zeichenfolge in dieser Instanz an.
 'Die Suche beginnt an einer angegebenen Zeichenpopsition.
 'Rückgabewerte:
@@ -1730,7 +1730,7 @@ Public Function IndexOf(s As String, ByVal Value As String, Optional ByVal start
     If Count < 0 Then Count = Len(s) - startIndex
     If Len(s) < startIndex + Count - 1 Then Count = Len(s) - startIndex
     Dim v As String: v = MidB(s, startIndex + 1, (Count + 1) * 2)
-    IndexOf = InStr(1, v, Value, Compare) - 1
+    IndexOf = InStr(1, v, Value, compare) - 1
     If IndexOf > 0 Then IndexOf = startIndex + IndexOf - 1
 End Function
 
@@ -1738,8 +1738,8 @@ Public Function Insert(s As String, ByVal startIndex As Long, ByVal Value As Str
     Insert = Left(s, startIndex) & Value & Mid(s, startIndex)
 End Function
 
-Public Function LastIndexOf(s As String, Value As String, ByVal startIndex As Long, ByVal Count As Long, Optional ByVal Compare As VbCompareMethod = vbBinaryCompare) As Long
-    Dim pos As Long: pos = InStrRev(s, Value, startIndex, Compare)
+Public Function LastIndexOf(s As String, Value As String, ByVal startIndex As Long, ByVal Count As Long, Optional ByVal compare As VbCompareMethod = vbBinaryCompare) As Long
+    Dim pos As Long: pos = InStrRev(s, Value, startIndex, compare)
     LastIndexOf = pos
 End Function
 
@@ -2326,11 +2326,11 @@ End Function
 Public Function ConvertFromUTF8(ByRef Source() As Byte) As String
     'All credits for this function are going to Philipp Stephani from ActiveVB
     'http://www.activevb.de/rubriken/faq/faq0155.html
-    Dim Size    As Long:       Size = UBound(Source) - LBound(Source) + 1
+    Dim size    As Long:       size = UBound(Source) - LBound(Source) + 1
     Dim pSource As LongPtr: pSource = VarPtr(Source(LBound(Source)))
-    Dim Length  As Long:     Length = MultiByteToWideChar(CP_UTF8, 0, pSource, Size, 0, 0)
+    Dim Length  As Long:     Length = MultiByteToWideChar(CP_UTF8, 0, pSource, size, 0, 0)
     Dim Buffer  As String:   Buffer = Space$(Length)
-    MultiByteToWideChar CP_UTF8, 0, pSource, Size, StrPtr(Buffer), Length
+    MultiByteToWideChar CP_UTF8, 0, pSource, size, StrPtr(Buffer), Length
     ConvertFromUTF8 = Buffer
 End Function
 
@@ -2656,7 +2656,7 @@ End Function
 'JSONEscaped_Decode("\u00200")
 'JSONEscaped_Decode("\u00c4\u00d6\u00dc\u00e4\u00f6\u00fc\u00df, \u00c4hren, \u00d6ltanker, \u00dcberschrift, F\u00e4rberkamille und Wilde M\u00f6hre \u00fcbernehmen die Hauptstra\u00dfe\u\u\u")
 Public Function JSONEscaped_Decode(ByVal Value As String) As String
-    Dim ch As String, sHex As String
+    Dim Ch As String, sHex As String
     Dim cl As Long, pos As Long: pos = 1
     Dim l As Long: l = LenB(Value)
     If l = 0 Then Exit Function
@@ -2664,36 +2664,36 @@ Public Function JSONEscaped_Decode(ByVal Value As String) As String
     Do While pos < l
         pos = InStrB(pos, Value, "\")
         If pos = 0 Then Exit Do
-        ch = MidB(Value, pos + 2, 2)
-        cl = AscW(ch)
+        Ch = MidB(Value, pos + 2, 2)
+        cl = AscW(Ch)
         Select Case cl
         Case 92 '"\" 'it's just an escaped "\", replace " \\" with "\"
             pl = pos \ 2
             sl = Left(Value, pl)
-            ch = "\"
-            Value = sl & Replace(Value, "\\", ch, pl + 1, 1)
+            Ch = "\"
+            Value = sl & Replace(Value, "\\", Ch, pl + 1, 1)
             pos = pos + 2
         Case 110 '"n" insert crlf
             pl = pos \ 2
             sl = Left(Value, pl)
-            ch = vbCrLf
-            Value = sl & Replace(Value, "\n", ch, pl + 1, 1)
+            Ch = vbCrLf
+            Value = sl & Replace(Value, "\n", Ch, pl + 1, 1)
             pos = pos + 2
         Case 116 '"t" insert tab
             pl = pos \ 2
             sl = Left(Value, pl)
-            ch = vbTab
-            Value = sl & Replace(Value, "\t", ch, pl + 1, 1)
+            Ch = vbTab
+            Value = sl & Replace(Value, "\t", Ch, pl + 1, 1)
             pos = pos + 2
         Case 117 '"u"
             sHex = MidB(Value, pos + 4, 8)
             If IsHex(sHex) Then
                 cl = CLng("&H" & sHex)
-                ch = ChrW(cl)
+                Ch = ChrW(cl)
                 'pl = Max(1, pos \ 2)
                 pl = pos \ 2
                 sl = Left(Value, pl)
-                Value = sl & Replace(Value, "\u" & sHex, ch, pl + 1, 1)
+                Value = sl & Replace(Value, "\u" & sHex, Ch, pl + 1, 1)
             End If
             pos = pos + 2
         End Select
@@ -2727,7 +2727,7 @@ End Function
 '"Spa%C3%9F" ="Spaß" in utf8
 Public Function URLEscaped_DecodeFromUTF8(Value As String) As String
     'https://de.wikipedia.org/wiki/URL-Encoding
-    Dim ch As String, sHex As String
+    Dim Ch As String, sHex As String
     Dim cl As Long, pos As Long: pos = 1
     Dim l As Long: l = LenB(Value)
     If l = 0 Then Exit Function
@@ -2735,17 +2735,17 @@ Public Function URLEscaped_DecodeFromUTF8(Value As String) As String
     Do While pos < l
         pos = InStrB(pos, Value, "%")
         If pos = 0 Then Exit Do
-        ch = MidB(Value, pos, 2)
-        cl = AscW(ch)
+        Ch = MidB(Value, pos, 2)
+        cl = AscW(Ch)
         Select Case cl
         Case &H25 '"%"
             sHex = MidB(Value, pos + 2, 4)
             If IsHex(sHex) Then
                 cl = CLng("&H" & sHex)
-                ch = Chr(cl)
+                Ch = Chr(cl)
                 pl = pos \ 2
                 sl = Left(Value, pl)
-                Value = sl & Replace(Value, "%" & sHex, ch, pl + 1, 1)
+                Value = sl & Replace(Value, "%" & sHex, Ch, pl + 1, 1)
             End If
             pos = pos + 2
         End Select
